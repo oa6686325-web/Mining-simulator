@@ -142,4 +142,332 @@
       let mvol=.25,mus=null;
       try{const v=localStorage.getItem('mining-mvol');if(v!==null)mvol=Math.max(0,Math.min(1,+v||0))}catch(_e){}
       const PENT=[261.63,293.66,329.63,392,440,523.25,587.33],CH=[[130.81,164.81,196,246.94],[110,130.81,164.81,196],[87.31,130.81,164.81,220],[98,146.83,196,246.94]];
-      function mnote(f,vol,at,rel){const t=ac.currentTime,o=a
+      function mnote(f,vol,at,rel){const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+at);g.gain.exponentialRampToValueAtTime(.0001,t+at+rel);o.connect(g);g.connect(mus.bus);o.start(t);o.stop(t+at+rel+.05)}
+      function piano(f,v){mnote(f,v,.03,4.8);mnote(f*2,v*.22,.03,2.2);mnote(f*3,v*.07,.02,.8)}
+      const musicGain=()=>soundOn?mvol*.5:0;
+      function startMusic(){
+        if(mus||!soundOn)return;
+        try{
+          ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();
+          const master=ac.createGain(),bus=ac.createGain(),dl=ac.createDelay(2),fb=ac.createGain(),lp=ac.createBiquadFilter();
+          master.gain.value=musicGain();master.connect(ac.destination);
+          dl.delayTime.value=.6;fb.gain.value=.45;lp.type='lowpass';lp.frequency.value=2200;
+          bus.connect(master);bus.connect(dl);dl.connect(lp);lp.connect(fb);fb.connect(dl);lp.connect(master);
+          mus={master,bus,s:0,m:2};
+          setInterval(()=>{
+            if(!soundOn||mvol<=.01||document.hidden)return;
+            const s=mus.s%16,bar=Math.floor(mus.s/16)%4;
+            if(s%8===0)piano(CH[bar][0],.1);
+            if(s===4||s===12)piano(CH[bar][1+Math.floor(Math.random()*3)],.05);
+            if(Math.random()<.38){mus.m=Math.max(0,Math.min(PENT.length-1,mus.m+[-2,-1,0,1,1,2][Math.floor(Math.random()*6)]));piano(PENT[mus.m],.07)}
+            mus.s++;
+          },1100);
+        }catch(_e){}
+      }
+      function setMusicVol(v){mvol=v;if(mus)mus.master.gain.value=musicGain();try{localStorage.setItem('mining-mvol',String(v))}catch(_e){}}
+
+      /* ---------- الواجهة (تُبنى مرة واحدة وتُحدَّث في مكانها) ---------- */
+      /* ---------- المهام والإنجازات والهدية اليومية ---------- */
+      const dayKey=()=>new Date().toDateString();
+      const yesterdayKey=()=>{const d=new Date();d.setDate(d.getDate()-1);return d.toDateString()};
+      const base=()=>Math.max(100,Math.floor(Math.sqrt(state.total+1)*25));
+      const QS=[{k:'b',n:'حطّم 60 صخرة',t:60,m:2},{k:'e',n:'اكسب 1.5K عملة',t:1500,m:2},{k:'g',n:'اجمع 3 جواهر',t:3,m:3},{k:'c',n:'نفّذ 15 ضربة حرجة',t:15,m:3},{k:'u',n:'اشترِ 5 تطويرات',t:5,m:2}];
+      const DAYS=[1,2,4,7,12,20,40];
+      const ACH=[
+        {n:'حطّم 100 صخرة',ok:()=>state.broken>=100,m:3},{n:'حطّم 1000 صخرة',ok:()=>state.broken>=1000,m:20},{n:'حطّم 10000 صخرة',ok:()=>state.broken>=1e4,m:200},
+        {n:'افتح 4 طبقات',ok:()=>state.unlocked>=4,m:10},{n:'افتح كل الطبقات',ok:()=>state.unlocked>=ores.length,m:300},
+        {n:'عامل بمستوى 10',ok:()=>state.levels.worker>=10,m:8},{n:'جرّب كل التطويرات',ok:()=>upgrades.every(u=>state.levels[u.id]>=1),m:15},
+        {n:'اجمع 100K عملة',ok:()=>state.total>=1e5,m:30},{n:'اجمع مليون عملة',ok:()=>state.total>=1e6,m:100},
+        {n:'احصل على نجمة',ok:()=>state.stars>=1,m:50},{n:'حطّم زعيمًا',ok:()=>state.bosses>=1,m:12}
+      ];
+      const rankName=()=>state.stars>=10?'سيد المنجم':state.stars>=6?'معلّم':state.stars>=3?'خبير':state.stars>=1?'عامل':'مبتدئ';
+      function ensureQ(){if(!state.q||state.q.d!==dayKey())state.q={d:dayKey(),p:{b:0,e:0,g:0,c:0,u:0},done:[]}}
+      function qa(k,n){ensureQ();state.q.p[k]+=n}
+            function checkAch(){ACH.forEach((a,i)=>{if(!state.ach.includes(i)&&a.ok()){state.ach.push(i);const r=base()*a.m;state.coins+=r;state.total+=r;notify('إنجاز: '+a.n+' (+'+compact(r)+')');tone(880,.3,.07)}})}
+      function dailyState(){const d=state.daily;if(d.last===dayKey())return{claimed:true,day:(d.streak-1)%7};return{claimed:false,day:d.last===yesterdayKey()?d.streak%7:0}}
+      function paintDaily(){
+        const st=dailyState(),box=$('dCells');box.replaceChildren();
+        DAYS.forEach((m,i)=>{const c=document.createElement('div');c.className='cell'+(i<(st.claimed?st.day+1:st.day)?' done':'')+(!st.claimed&&i===st.day?' now':'');c.textContent='يوم '+(i+1);const b=document.createElement('b');b.textContent=compact(base()*m);c.append(b);box.append(c)});
+        $('dClaim').disabled=st.claimed;$('dClaim').textContent=st.claimed?'استلمت هدية اليوم، ارجع بكرة':'استلم هدية اليوم';
+      }
+      const starGain=()=>Math.max(0,Math.floor(Math.sqrt(state.total/20000))-state.stars);
+      function paintSet(){$('stats').textContent='النجوم: '+state.stars+' (+'+state.stars*10+'%) · صخور: '+compact(state.broken)+' · إجمالي الأرباح: '+compact(state.total);const g=starGain();$('prestige').textContent='إعادة الحفر: +'+g+' نجمة (كل نجمة +10% للأبد)';$('prestige').disabled=g<1}
+      function floatTxt(x,y,t,c){const d=document.createElement('div');d.className='fl'+(c?' c':'');d.textContent=t;d.style.left=(x-20)+'px';d.style.top=(y-30)+'px';document.body.append(d);setTimeout(()=>d.remove(),800)}
+
+      let qRows=[],curTab='up',cat='all';
+      const CAT={pick:'hit',crit:'hit',combo:'hit',worker:'auto',drill:'auto',cart:'auto',fortune:'wealth',gems:'wealth',away:'wealth',double:'wealth'};
+      const CATS=[['all','الكل'],['hit','⛏ الضرب'],['auto','⚙️ الأتمتة'],['wealth','💰 الثروة']];
+      const layerBtns=[],upRows=[];
+      function buildLayers(){
+        const box=$('layers');box.replaceChildren();layerBtns.length=0;
+        ores.forEach((ore,index)=>{
+          const b=document.createElement('button');b.className='layer';
+          b.addEventListener('click',()=>{
+            if(index<state.unlocked){state.layer=index;newRock();render();save()}
+            else if(index===state.unlocked&&state.coins>=ore.cost){state.coins-=ore.cost;state.unlocked++;state.layer=index;newRock();notify('تم فتح طبقة '+ore.name+'!');tone(660,.25,.07);render();save()}
+          });
+          layerBtns.push(b);box.append(b);
+        });
+      }
+      function updateLayers(){
+        ores.forEach((ore,i)=>{
+          const b=layerBtns[i],open=i<state.unlocked;
+          const cls='layer'+(i===state.layer?' active':''),txt=(open?'':'🔒 ')+ore.name+(open?'':' · '+compact(ore.cost));
+          if(b.className!==cls)b.className=cls;
+          if(b.textContent!==txt)b.textContent=txt;
+          b.disabled=!open&&(i>state.unlocked||state.coins<ore.cost);
+          b.setAttribute('aria-pressed',String(i===state.layer));
+        });
+      }
+      function buildUpgrades(){
+        const box=$('upgradeList');box.replaceChildren();upRows.length=0;
+        upgrades.forEach(u=>{
+          const b=document.createElement('button');b.className='upgrade';
+          const text=document.createElement('span'),title=document.createElement('b'),desc=document.createElement('small');
+          title.textContent=u.name;text.append(title,desc);
+          const tag=document.createElement('span');tag.className='price';
+          b.append(text,tag);
+          b.addEventListener('click',()=>{
+            const price=cost(u);
+            if(state.coins<price||state.levels[u.id]>=u.max)return;
+            state.coins-=price;state.levels[u.id]++;qa('u',1);tone(520,.12);render();save();
+          });
+          upRows.push({b,desc,tag,u});box.append(b);
+        });
+      }
+      function updateUpgrades(){
+        upRows.forEach(({b,desc,tag,u})=>{
+          const level=state.levels[u.id],price=cost(u);
+          const d=u.desc(state),t=level>=u.max?'الأقصى':compact(price)+' 🪙';
+          if(desc.textContent!==d)desc.textContent=d;
+          if(tag.textContent!==t)tag.textContent=t;
+          b.disabled=level>=u.max||state.coins<price;
+        });
+      }
+      function renderStats(){
+        $('coins').textContent=compact(state.coins);
+        $('dps').textContent=compact(damagePerSecond())+' /ث';
+        $('broken').textContent=compact(state.broken);
+        $('value').textContent=compact(unitValue());
+        $('oreName').textContent=ores[state.layer].name;
+        const root=document.documentElement.style;
+        root.setProperty('--ore',ores[state.layer].color);root.setProperty('--glow',ores[state.layer].color);
+      }
+      function renderHealth(){
+        const max=curMax,pct=Math.max(0,Math.min(100,hp/max*100));$('rock').classList.toggle('boss',boss);paintBlock();
+        $('health').style.width=pct+'%';
+        $('health').parentElement.setAttribute('aria-valuenow',String(Math.round(pct)));
+      }
+      function render(){renderStats();renderHealth();updateLayers();updateUpgrades();refreshTabs()}
+
+      /* ---------- منطق اللعبة ---------- */
+      let lastFx=0;const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const ORE_PIX=[null,['#222','#3a3a3a'],['#d8af93','#c49a7c'],['#fcee4b','#e5c22b'],['#e0314b','#ff6b81'],['#5fd6ff','#b8f0ff'],['#a17be0','#7a4fd0'],['#ff6a00','#ffb347']];
+      const STONE=['#8a8a8a','#7d7d7d','#969696','#707070'];
+      const texCache={},crackCache={};let crackList=null,faceKey='';
+      function texURL(i,shade){
+        const key=i+':'+shade;if(texCache[key])return texCache[key];
+        const c=document.createElement('canvas');c.width=c.height=16;const g=c.getContext('2d');
+        let seed=i*977+13;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+        for(let y=0;y<16;y++)for(let x=0;x<16;x++){g.fillStyle=STONE[Math.floor(rnd()*4)];g.fillRect(x,y,1,1)}
+        const op=ORE_PIX[i];
+        if(op)for(let k=0;k<7;k++){const cx=1+Math.floor(rnd()*13),cy=1+Math.floor(rnd()*13);for(let j=0;j<4;j++){g.fillStyle=op[rnd()<.5?0:1];g.fillRect(cx+Math.floor(rnd()*3)-1+(j>>1),cy+Math.floor(rnd()*3)-1+(j&1),1,1)}}
+        if(shade){g.fillStyle=shade>0?'rgba(0,0,0,'+shade+')':'rgba(255,255,255,'+(-shade)+')';g.fillRect(0,0,16,16)}
+        return texCache[key]=c;
+      }
+      function crackURL(stage){
+        if(!stage)return null;if(crackCache[stage])return crackCache[stage];
+        if(!crackList){
+          let seed=4242;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647,seen=new Set();crackList=[];
+          for(let b=0;b<6;b++){const a=b*1.047+rnd()*.5;for(let r=1;r<=8;r++){const x=Math.max(0,Math.min(15,Math.round(8+Math.cos(a)*r+(rnd()-.5)*1.6))),y=Math.max(0,Math.min(15,Math.round(8+Math.sin(a)*r+(rnd()-.5)*1.6))),k=x*16+y;if(!seen.has(k)){seen.add(k);crackList.push([x,y,r])}}}
+          crackList.sort((p,q)=>p[2]-q[2]);
+        }
+        const c=document.createElement('canvas');c.width=c.height=16;const g=c.getContext('2d');g.fillStyle='rgba(0,0,0,.6)';
+        const n=Math.floor(crackList.length*stage/9);for(let i=0;i<n;i++)g.fillRect(crackList[i][0],crackList[i][1],1,1);
+        return crackCache[stage]=c;
+      }
+      function paintBlock(){
+        const stage=Math.max(0,Math.min(9,Math.floor((1-hp/curMax)*10))),key=state.layer+':'+stage;
+        if(key===faceKey)return;faceKey=key;
+        const cv=$('blockCv'),g=cv.getContext('2d'),S=cv.width,a=S*.45,k=.866*a,ck=crackURL(stage);
+        const T={x:S/2,y:S*.05},u={x:k,y:a/2},v={x:-k,y:a/2},w={x:0,y:a};
+        g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,S,S);g.imageSmoothingEnabled=false;
+        const face=(o,e1,e2,shade)=>{g.setTransform(e1.x/16,e1.y/16,e2.x/16,e2.y/16,o.x,o.y);g.drawImage(texURL(state.layer,shade),0,0);if(ck)g.drawImage(ck,0,0)};
+        face(T,u,v,-.18);                                              /* الوجه العلوي */
+        face({x:T.x+v.x,y:T.y+v.y},u,w,0);                             /* الوجه الأيسر */
+        face({x:T.x+u.x+v.x,y:T.y+u.y+v.y},{x:-v.x,y:-v.y},w,.28);     /* الوجه الأيمن */
+        g.setTransform(1,0,0,1,0,0);
+      }
+      function pixBurst(cx,cy,n,spread,layer){
+        if(reduce||document.hidden)return;
+        const pal=STONE.concat(ORE_PIX[layer]||[]);
+        for(let i=0;i<n;i++){
+          const d=document.createElement('i'),sz=4+Math.floor(Math.random()*3)*2,dx=(Math.random()-.5)*spread*2,up=20+Math.random()*spread*.8,fall=spread*.9+Math.random()*spread;
+          d.style.cssText='position:fixed;z-index:6;pointer-events:none;left:'+(cx-sz/2+(Math.random()-.5)*30)+'px;top:'+(cy-sz/2+(Math.random()-.5)*30)+'px;width:'+sz+'px;height:'+sz+'px;background:'+pal[Math.floor(Math.random()*pal.length)]+';box-shadow:inset -1px -1px #0005';
+          document.body.append(d);
+          d.animate([{transform:'translate(0,0)',opacity:1},{transform:'translate('+dx*.55+'px,'+(-up)+'px)',opacity:1,offset:.35},{transform:'translate('+dx+'px,'+fall+'px)',opacity:0}],{duration:600+Math.random()*400,easing:'ease-in'}).onfinish=()=>d.remove();
+        }
+      }
+      function breakFx(big){
+        const now=performance.now();if(reduce||document.hidden||now-lastFx<120)return;lastFx=now;
+        const rock=$('rock'),r=rock.getBoundingClientRect();
+        pixBurst(r.left+r.width/2,r.top+r.height/2,big?36:22,big?170:110,state.layer);
+        rock.animate([{opacity:0,transform:'scale(.7)'},{opacity:1,transform:'scale(1)'}],{duration:170,easing:'ease-out'});
+      }
+      function newRock(){boss=false;curMax=ores[state.layer].hp;hp=curMax}
+      function breakRock(){
+        let reward=unitValue()*(Math.random()<.04?5:1);
+        if(boss){reward*=25;state.bosses++;notify('حطّمت الزعيم! x25')}
+        state.coins+=reward;state.total+=reward;state.broken++;qa('b',1);qa('e',reward);
+        breakFx(boss);boss=state.broken%50===0;curMax=ores[state.layer].hp*(boss?10:1);hp+=curMax;
+        if(boss)notify('زعيم الصخور ظهر! متانته x10 ومكافأته x25');
+        tone(700,.18,.06);
+      }
+      function mine(amount){
+        hp-=amount;
+        let guard=0;while(hp<=0&&guard++<5000)breakRock();
+        renderHealth();renderStats();updateLayers();updateUpgrades();
+      }
+      function hitRock(e){
+        const now=Date.now();combo=now-lastTap<450?Math.min(10+state.levels.combo*2,combo+1):0;lastTap=now;
+        const mult=Math.min(2+state.levels.combo*.2,1+combo*.1),crit=Math.random()<.05+state.levels.crit*.03;
+        const dmg=strength()*mult*(crit?3:1);
+        if(crit)qa('c',1);
+        mine(dmg);
+        $('combo').textContent=combo>2?'حماس x'+mult.toFixed(1):'';
+        if(e){floatTxt(e.clientX,e.clientY,(crit?'ضربة! ':'')+'-'+compact(dmg),crit);pixBurst(e.clientX,e.clientY,3,40,state.layer)}
+        const rock=$('rock');rock.classList.remove('shake');void rock.offsetWidth;rock.classList.add('shake');
+        tone(crit?420:170+Math.random()*60,.08,.045);
+        if(crit&&navigator.vibrate)navigator.vibrate(18);
+      }
+      $('rock').addEventListener('pointerdown',event=>{event.preventDefault();hitRock(event)});
+      $('rock').addEventListener('click',event=>{if(event.detail===0)hitRock()}); /* لوحة المفاتيح فقط */
+
+      $('sound').addEventListener('click',()=>{
+        soundOn=!soundOn;try{localStorage.setItem('mining-sound',soundOn?'1':'0')}catch(_e){}
+        paintSound();if(soundOn)startMusic();if(mus)mus.master.gain.value=musicGain();tone(520,.12,.06);notify(soundOn?'تم تشغيل الصوت':'تم إيقاف الصوت');
+      });
+      $('settings').addEventListener('click',()=>{paintSet();$('modal').hidden=false;$('close').focus()});
+      function closeModal(){$('modal').hidden=true;pArm=false}
+      $('close').addEventListener('click',closeModal);
+      $('modal').addEventListener('click',event=>{if(event.target===$('modal'))closeModal()});
+      document.addEventListener('keydown',event=>{if(event.key==='Escape')document.querySelectorAll('.modal').forEach(m=>{if(!m.hidden){if(m.id==='modal')closeModal();else m.hidden=true}})});
+      
+      /* ---------- الأرباح أثناء الغياب ---------- */
+      function offlineGain(sec){
+        sec=Math.min(Math.max(0,sec),(8+state.levels.away)*3600);
+        const dps=damagePerSecond();
+        return Math.floor(sec*(dps/ores[state.layer].hp*unitValue()+state.levels.cart*2*(1+Math.min(9,state.levels.double))*(1+state.stars*.1))*(.5+state.levels.away*.05));
+      }
+      const offline=offlineGain((Date.now()-(Number(state.last)||Date.now()))/1000);
+      if(offline>0){state.coins+=offline;state.total+=offline;setTimeout(()=>notify('مرحبًا بعودتك! كسبت '+compact(offline)+' عملة أثناء غيابك'),500)}
+
+      /* ---------- التشغيل ---------- */
+      ensureQ();buildLayers();buildUpgrades();buildChips();paintSound();render();
+      $('mvol').value=Math.round(mvol*100);$('mvol').addEventListener('input',e=>{setMusicVol(e.target.value/100);startMusic()});
+      document.addEventListener('pointerdown',startMusic);
+      let lastT=Date.now();
+      setInterval(()=>{
+        const now=Date.now(),dt=Math.max(0,(now-lastT)/1000);lastT=now;
+        if(dt>2){ /* الصفحة كانت متجمدة أو بالخلفية: نحسبها كغياب */
+          const g=offlineGain(dt);
+          if(g>0){state.coins+=g;state.total+=g;qa('e',g);render();if(dt>30)notify('كسبت '+compact(g)+' عملة أثناء غيابك');save()}
+          return;
+        }
+        const dps=damagePerSecond();if(dps>0)mine(dps*dt);
+        const c=state.levels.cart;if(c){const g=c*2*dt*(1+Math.min(9,state.levels.double))*(1+state.stars*.1);state.coins+=g;state.total+=g;qa('e',g);renderStats();updateLayers();updateUpgrades()}
+      },100);
+      setInterval(save,3000);setInterval(checkAch,2000);
+      setInterval(()=>{if(combo&&Date.now()-lastTap>900){combo=0;$('combo').textContent=''}},300);
+      function paintQuests(){
+        ensureQ();const box=$('qList');box.replaceChildren();qRows=[];
+        QS.forEach((q,i)=>{
+          const row=document.createElement('div'),t=document.createElement('span'),b=document.createElement('button'),bar=document.createElement('div'),f=document.createElement('i');
+          row.className='q';bar.className='bar';bar.append(f);row.append(t,b,bar);
+          b.addEventListener('click',()=>{ensureQ();if(state.q.p[q.k]<q.t||state.q.done.includes(i))return;const r=base()*q.m;state.coins+=r;state.total+=r;state.q.done.push(i);notify('استلمت '+compact(r)+' عملة');tone(760,.2,.06);render();updQuests();save()});
+          qRows.push({q,i,row,t,b,f});box.append(row);
+        });
+        updQuests();
+      }
+      function updQuests(){
+        if(!qRows.length)return;ensureQ();
+        qRows.forEach(({q,i,row,t,b,f})=>{
+          const p=Math.min(state.q.p[q.k],q.t),done=state.q.done.includes(i),tx=q.n+' ('+compact(p)+'/'+compact(q.t)+')',bt=done?'تم ✔':'+'+compact(base()*q.m);
+          if(t.textContent!==tx)t.textContent=tx;if(b.textContent!==bt)b.textContent=bt;
+          b.disabled=done||p<q.t;row.className='q'+(done?' ok':'');f.style.width=(p/q.t*100)+'%';
+        });
+      }
+      function paintAch(){
+        const box=$('achList');box.replaceChildren();const h=document.createElement('h3');h.textContent='رتبتك: '+rankName()+' · الإنجازات '+state.ach.length+'/'+ACH.length;box.append(h);
+        ACH.forEach((a,i)=>{const d=state.ach.includes(i),row=document.createElement('div'),t=document.createElement('span'),r=document.createElement('span');row.className='q'+(d?' ok':'');t.textContent=(d?'✔ ':'')+a.n;r.textContent=d?'تم':'+'+compact(base()*a.m);row.append(t,r);box.append(row)});
+      }
+      function refreshTabs(){
+        ensureQ();const ds=dailyState();
+        const n=QS.filter((q,i)=>state.q.p[q.k]>=q.t&&!state.q.done.includes(i)).length,bq=n?String(n):'',bd=ds.claimed?'':'!';
+        if($('bQ').textContent!==bq)$('bQ').textContent=bq;if($('bD').textContent!==bd)$('bD').textContent=bd;
+        const st=ds.claimed?state.daily.streak:(state.daily.last===yesterdayKey()?state.daily.streak:0),tx='السلسلة الحالية: '+st+' يوم · كل يوم متتالي يعطيك مكافأة أكبر';
+        if($('dStreak').textContent!==tx)$('dStreak').textContent=tx;
+      }
+      function showTab(name){
+        curTab=name;
+        document.querySelectorAll('#tabs .tab').forEach(b=>b.classList.toggle('on',b.dataset.tab===name));
+        ['up','quests','daily','ach'].forEach(k=>{$('pane_'+k).hidden=k!==name});
+        if(name==='quests')paintQuests();if(name==='daily')paintDaily();if(name==='ach')paintAch();
+        document.querySelector('.upgrades').scrollIntoView({behavior:'smooth',block:'nearest'});
+      }
+      document.querySelectorAll('#tabs .tab').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
+      function applyCat(){upRows.forEach(({b,u})=>{b.style.display=(cat==='all'||CAT[u.id]===cat)?'':'none'})}
+      function buildChips(){const box=$('chips');box.replaceChildren();CATS.forEach(([k,n])=>{const b=document.createElement('button');b.className='tab'+(k===cat?' on':'');b.textContent=n;b.addEventListener('click',()=>{cat=k;applyCat();buildChips()});box.append(b)})}
+      setInterval(()=>{refreshTabs();if(curTab==='quests')updQuests();if(curTab==='ach')paintAch()},700);
+      let listUpd=[];
+      const mk=(t,btnFn)=>{const row=document.createElement('div');row.className='q';const x=document.createElement('span');x.textContent=t;row.append(x);if(btnFn){const b=document.createElement('button');row.append(b);return{row,x,b}}return{row,x}};
+      function openList(kind){
+        const box=$('lBody');box.replaceChildren();listUpd=[];
+        $('lTitle').textContent={up:'🛠 قائمة التطويرات',ly:'⛏ قائمة الطبقات',ac:'🏆 قائمة الإنجازات',st:'📊 الإحصائيات',hp:'❓ طريقة اللعب'}[kind];
+        if(kind==='up')upgrades.forEach(u=>{
+          const r=mk('',1),upd=()=>{const lv=state.levels[u.id],mx=lv>=u.max,pr=cost(u);r.x.textContent=u.name+' · مستوى '+lv+'/'+u.max+' — '+u.desc(state);r.b.textContent=mx?'الأقصى':compact(pr)+' 🪙';r.b.disabled=mx||state.coins<pr};
+          r.b.addEventListener('click',()=>{const pr=cost(u);if(state.coins<pr||state.levels[u.id]>=u.max)return;state.coins-=pr;state.levels[u.id]++;qa('u',1);tone(520,.12);render();save();listUpd.forEach(f=>f())});
+          upd();listUpd.push(upd);box.append(r.row);
+        });
+        if(kind==='ly')ores.forEach((o,i)=>{
+          const r=mk('',1),upd=()=>{const open=i<state.unlocked;r.x.textContent=(open?'':'🔒 ')+o.name+' · قيمة القطعة '+compact(o.value)+' · المتانة '+compact(o.hp);r.b.textContent=i===state.layer?'الحالية ✔':open?'اختيار':compact(o.cost)+' 🪙';r.b.disabled=i===state.layer||(!open&&(i>state.unlocked||state.coins<o.cost))};
+          r.b.addEventListener('click',()=>{
+            if(i<state.unlocked){state.layer=i;newRock()}
+            else if(i===state.unlocked&&state.coins>=o.cost){state.coins-=o.cost;state.unlocked++;state.layer=i;newRock();notify('تم فتح طبقة '+o.name+'!');tone(660,.25,.07)}
+            render();save();listUpd.forEach(f=>f());
+          });
+          upd();listUpd.push(upd);box.append(r.row);
+        });
+        if(kind==='ac')ACH.forEach((a,i)=>{const d=state.ach.includes(i),r=mk((d?'✔ ':'')+a.n);r.row.className='q'+(d?' ok':'');const y=document.createElement('span');y.textContent=d?'تم':'+'+compact(base()*a.m);r.row.append(y);box.append(r.row)});
+        if(kind==='st')[['العملات',compact(state.coins)],['إجمالي الأرباح',compact(state.total)],['صخور محطّمة',compact(state.broken)],['زعماء محطّمون',state.bosses],['النجوم',state.stars+' (+'+state.stars*10+'%)'],['الرتبة',rankName()],['قوة الضربة',compact(strength())],['ضرر تلقائي بالثانية',compact(damagePerSecond())],['دخل العربة بالثانية',compact(state.levels.cart*2)],['قيمة القطعة',compact(unitValue())],['فرصة الضربة الحرجة',(5+state.levels.crit*3)+'%'],['سقف الحماس','x'+(2+state.levels.combo*.2).toFixed(1)],['أرباح الغياب',(50+state.levels.away*5)+'% حتى '+(8+state.levels.away)+' ساعات'],['الطبقات المفتوحة',state.unlocked+'/'+ores.length],['الإنجازات',state.ach.length+'/'+ACH.length]].forEach(([k,v])=>{const r=mk(k),y=document.createElement('span');y.textContent=v;r.row.append(y);box.append(r.row)});
+        if(kind==='hp')['اضغط على الصخرة لتكسرها وتكسب عملات.','التطويرات تزيد قوتك وأرباحك، والعمال والحفّار والعربة يشتغلون لك تلقائيًا.','الضغط السريع المتواصل يبني حماسًا يزيد الضرر.','كل 50 صخرة يظهر زعيم متانته x10 ومكافأته x25.','المس الجوهرة 💎 لما تظهر: عملات أو أرباح x2.','هدية يومية ومهام تتجدد كل يوم.','إعادة الحفر من الإعدادات تعطيك نجوم دائمة (+10% لكل نجمة).','تكسب أرباحًا وأنت غايب (8 ساعات أو أكثر بتطوير عمال الليل).'].forEach(t=>box.append(mk(t).row));
+        $('menuModal').hidden=true;$('listModal').hidden=false;
+      }
+      const MENU=[['🛠','قائمة التطويرات',()=>openList('up')],['⛏','قائمة الطبقات',()=>openList('ly')],['📋','مهام اليوم',()=>showTab('quests')],['🏆','الإنجازات',()=>openList('ac')],['🎁','الهدية اليومية',()=>showTab('daily')],['📊','الإحصائيات',()=>openList('st')],['⚙️','الإعدادات',()=>{paintSet();$('modal').hidden=false}],['❓','طريقة اللعب',()=>openList('hp')]];
+      MENU.forEach(([ic,name,fn])=>{const b=document.createElement('button');b.className='mi';const a=document.createElement('span'),n=document.createElement('span');a.textContent=ic;n.textContent=name;b.append(a,n);b.addEventListener('click',()=>{$('menuModal').hidden=true;fn()});$('mList').append(b)});
+      $('menuBtn').addEventListener('click',()=>{$('menuModal').hidden=false});
+      $('lBack').addEventListener('click',()=>{$('listModal').hidden=true;$('menuModal').hidden=false});
+      setInterval(()=>{if(!$('listModal').hidden)listUpd.forEach(f=>f())},500);
+      document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>{b.closest('.modal').hidden=true}));
+      document.querySelectorAll('.modal').forEach(m=>m.addEventListener('click',e=>{if(e.target===m&&m.id!=='modal')m.hidden=true}));
+      $('dClaim').addEventListener('click',()=>{const st=dailyState();if(st.claimed)return;const cont=state.daily.last===yesterdayKey(),r=base()*DAYS[st.day];state.coins+=r;state.total+=r;state.daily.streak=cont?state.daily.streak+1:1;state.daily.last=dayKey();notify('هدية اليوم: '+compact(r)+' عملة');tone(900,.3,.07);render();paintDaily();save()});
+      $('prestige').addEventListener('click',()=>{
+        const g=starGain();if(g<1)return;
+        if(!pArm){pArm=true;$('prestige').textContent='اضغط مرة ثانية: تتصفّر العملات والتطويرات';setTimeout(()=>{pArm=false;paintSet()},3500);return}
+        pArm=false;const keep={stars:state.stars+g,total:state.total,broken:state.broken,bosses:state.bosses,ach:state.ach,daily:state.daily,q:state.q};
+        state={...initial(),...keep};newRock();save();render();closeModal();notify('نجوم جديدة: +'+g);
+      });
+      setInterval(()=>{
+        if(document.hidden||document.querySelector('.gem')||Math.random()>.15+state.levels.gems*.08)return;
+        const g=document.createElement('button');g.className='gem';g.textContent='💎';g.setAttribute('aria-label','جوهرة');
+        g.style.left=(8+Math.random()*78)+'%';g.style.top=(16+Math.random()*50)+'%';
+        g.addEventListener('click',()=>{qa('g',1);if(Math.random()<.4){buff=Date.now()+20000;notify('أرباح x2 لمدة 20 ثانية!')}else{const r=Math.max(50,Math.floor(base()*1.5));state.coins+=r;state.total+=r;notify('جوهرة! +'+compact(r)+' عملة')}tone(980,.25,.07);g.remove();render();save()});
+        document.body.append(g);setTimeout(()=>g.remove(),5000+state.levels.gems*1000);
+      },5000);
+      if(!dailyState().claimed)setTimeout(()=>notify('🎁 هديتك اليومية جاهزة! افتح تبويب السلسلة اليومية'),1200);
+      document.addEventListener('visibilitychange',()=>{if(document.hidden)save();if(ac)document.hidden?ac.suspend():ac.resume()});
+      window.addEventListener('pagehide',save);
+    })();
+  </script>
+</body>
+</html>
