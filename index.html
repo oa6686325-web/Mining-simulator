@@ -4,142 +4,81 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#10151d">
-  <meta name="description" content="لعبة تعدين ممتعة: اكسر الصخور، اجمع العملات، وطوّر معداتك. تلعب مباشرة في المتصفح.">
+  <meta name="description" content="لعبة تعدين ممتعة: اكسر الصخور، اجمع العملات، وطوّر معداتك.">
   <title>محاكي المنجم — لعبة تعدين</title>
   <style>
-    :root{color-scheme:dark;--bg:#10151d;--panel:#19212c;--panel2:#222d3a;--line:#344253;--text:#f2f5f8;--muted:#a8b4c2;--gold:#ffc45c;--green:#73d6a1;--glow:#79899c;--ore:#8895a4}
-    *{box-sizing:border-box}
-    body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 32%,color-mix(in srgb,var(--glow) 22%,transparent),transparent 52%),linear-gradient(150deg,#141c26,var(--bg) 62%);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;user-select:none;-webkit-user-select:none}
-    button{font:inherit;color:inherit}
-    .app{max-width:980px;min-height:100vh;margin:auto;padding:18px 20px 24px;display:flex;flex-direction:column;gap:16px}
-    header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:4px 2px}
-    .brand{display:flex;align-items:center;gap:12px}.logo{width:46px;height:46px;display:grid;place-items:center;border-radius:15px;background:#293747;font-size:25px;box-shadow:inset 0 0 0 1px #ffffff12}.brand h1{font-size:clamp(18px,3vw,24px);margin:0}.brand p{margin:2px 0 0;color:var(--muted);font-size:13px}
-    .tools{display:flex;gap:8px}.icon{width:42px;height:42px;border:1px solid var(--line);border-radius:13px;background:var(--panel);cursor:pointer}.icon:hover,.icon:focus-visible{border-color:var(--gold);outline:none}
-    .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.stat{background:linear-gradient(140deg,#1d2733,#17202a);border:1px solid #ffffff0d;border-radius:15px;padding:11px 15px}.stat span{color:var(--muted);font-size:12px}.stat strong{display:block;color:var(--gold);font-size:clamp(18px,3.8vw,25px);line-height:1.35;direction:ltr;text-align:right}.stat:nth-child(2) strong{color:var(--green)}
-    main{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(270px,.9fr);gap:16px;flex:1;min-height:390px}.mine,.upgrades{background:linear-gradient(145deg,#1b2531,#151d27);border:1px solid #ffffff12;border-radius:20px;box-shadow:0 12px 35px #0002}.mine{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:22px;position:relative;overflow:hidden}.mine:before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 78%,color-mix(in srgb,var(--glow) 20%,transparent),transparent 57%);pointer-events:none}.mine>*{position:relative}.ore-label{color:var(--muted);font-size:14px}.ore-label b{color:var(--text);font-size:19px;margin-inline-start:5px}.health{width:min(360px,85%);height:12px;background:#0b1118;border:1px solid #ffffff12;border-radius:99px;margin:17px 0 15px;overflow:hidden}.health i{display:block;width:100%;height:100%;border-radius:inherit;background:linear-gradient(90deg,#ff9d4c,var(--gold));transition:width .12s}.rock{width:clamp(155px,26vw,225px);aspect-ratio:1;border:0;border-radius:43% 53% 46% 55%/52% 43% 57% 47%;background:radial-gradient(circle at 34% 28%,#bdc4ca,var(--ore) 48%,#252a31 100%);box-shadow:inset -20px -22px 35px #0007,inset 8px 8px 20px #ffffff20,0 22px 45px #0008;cursor:pointer;touch-action:manipulation;transition:filter .15s,transform .12s;position:relative}.rock:hover{filter:brightness(1.12)}.rock:active{transform:scale(.94)}.rock:focus-visible{outline:3px solid var(--gold);outline-offset:6px}.rock::after{content:"⛏";position:absolute;inset:0;display:grid;place-items:center;font-size:clamp(36px,7vw,58px);filter:drop-shadow(0 3px 4px #0008);opacity:.88;pointer-events:none}.rock.shake{animation:shake .18s ease-in-out}@keyframes shake{25%{transform:translateX(-5px) rotate(-2deg)}75%{transform:translateX(5px) rotate(2deg)}}
-    .hint{color:var(--muted);font-size:13px;margin:15px 0 0}.layers{display:flex;gap:8px;width:100%;overflow:auto;padding:18px 2px 2px;scrollbar-width:thin}.layer{white-space:nowrap;border:1px solid var(--line);background:#202b37;border-radius:11px;padding:8px 13px;cursor:pointer;font-size:13px}.layer.active{border-color:var(--gold);color:var(--gold);background:#392f20}.layer:disabled{opacity:.42;cursor:not-allowed}
-    .upgrades{display:flex;flex-direction:column;padding:17px;min-height:0}.panel-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}.panel-heading h2{margin:0;font-size:18px}.panel-heading span{color:var(--muted);font-size:12px}.upgrade-list{display:flex;flex-direction:column;gap:9px;overflow:auto}.upgrade{display:grid;grid-template-columns:1fr auto;align-items:center;gap:10px;text-align:right;padding:12px 13px;border:1px solid #ffffff0b;background:var(--panel2);border-radius:13px;cursor:pointer}.upgrade:hover:not(:disabled){border-color:#ffc45c70;transform:translateY(-1px)}.upgrade:disabled{opacity:.52;cursor:not-allowed}.upgrade b{font-size:14px}.upgrade small{display:block;color:var(--muted);font-size:12px;margin-top:3px}.price{color:var(--gold);font-weight:750;white-space:nowrap;font-size:13px}
-    .toast{position:fixed;top:18px;left:50%;transform:translateX(-50%) translateY(-12px);z-index:5;background:var(--gold);color:#241a0b;font-weight:750;padding:10px 16px;border-radius:12px;box-shadow:0 8px 24px #0005;opacity:0;pointer-events:none;transition:.2s}.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
-    .modal{position:fixed;inset:0;z-index:4;background:#0009;display:grid;place-items:center;padding:18px}.modal[hidden]{display:none}.dialog{width:min(100%,390px);background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 20px 60px #0008}.dialog h2{margin:0 0 10px}.dialog p{color:var(--muted);line-height:1.6}.dialog button{width:100%;padding:11px;border:0;border-radius:11px;background:var(--panel2);cursor:pointer}.dialog button:hover,.dialog button:focus-visible{outline:1px solid var(--gold)}
-    .dialog{max-height:86vh;overflow:auto}.dialog h3{margin:14px 0 8px;font-size:15px;color:var(--gold)}
-    .cells{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}.cell{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:8px 4px;text-align:center;font-size:12px}.cell b{display:block;color:var(--gold);font-size:13px;margin-top:3px}.cell.done{opacity:.45}.cell.now{border-color:var(--gold);box-shadow:0 0 0 2px #ffc45c40}
-    .q{display:grid;grid-template-columns:1fr auto;gap:5px 10px;align-items:center;background:var(--panel2);border-radius:12px;padding:10px 12px;margin-bottom:8px;font-size:13px}.q.ok{color:var(--gold)}.q .bar{grid-column:1/-1;height:6px;background:#0b1118;border-radius:9px;overflow:hidden}.q .bar i{display:block;height:100%;background:var(--green)}
-    .q button,.dialog .claim{width:auto;padding:6px 12px;background:var(--gold);color:#241a0b;font-weight:750;border-radius:9px}.q button:disabled,.dialog .claim:disabled{opacity:.45;cursor:not-allowed}
-    .fl{position:fixed;z-index:6;pointer-events:none;font-weight:800;color:var(--gold);text-shadow:0 2px 4px #000a;animation:fl .8s forwards}.fl.c{color:#ff7a6b;font-size:1.3em}@keyframes fl{to{transform:translateY(-70px);opacity:0}}
-    .gem{position:fixed;z-index:4;border:0;background:none;font-size:42px;cursor:pointer;animation:bob 1s ease-in-out infinite alternate}@keyframes bob{to{transform:translateY(-8px)}}
-    #combo{color:var(--gold);font-weight:800;height:20px;font-size:14px;margin-top:6px}.rock.boss{box-shadow:inset -20px -22px 35px #0007,0 0 45px 10px #ff6b4acc}
-    .mi{display:flex;align-items:center;gap:12px;width:100%;margin-bottom:8px;padding:12px 14px;border:1px solid var(--line);background:var(--panel2);border-radius:12px;text-align:right;cursor:pointer;font-size:15px}.mi span:first-child{font-size:21px}.mi:hover,.mi:focus-visible{border-color:var(--gold)}.q span:first-child{line-height:1.5}
-    .rock{background:none;border-radius:0;box-shadow:none;--s:clamp(155px,26vw,225px);--c:calc(var(--s)*.6);perspective:900px;filter:drop-shadow(0 16px 12px #0009)}
-    .rock:hover{filter:brightness(1.12) drop-shadow(0 16px 12px #0009)}.rock::after{content:none}.rock.boss,.rock.boss:hover{box-shadow:none;filter:drop-shadow(0 0 22px #ff6b4a)}
-    .cube{position:absolute;left:50%;top:50%;display:block;width:var(--c);height:var(--c);margin:calc(var(--c)/-2) 0 0 calc(var(--c)/-2);transform-style:preserve-3d;transform:rotateX(-28deg) rotateY(45deg);pointer-events:none}
-    .cube .f{position:absolute;inset:0;display:block;background-size:100% 100%;image-rendering:pixelated;backface-visibility:hidden}
-    .cube .fl{transform:translateZ(calc(var(--c)/2))}.cube .fr{transform:rotateY(90deg) translateZ(calc(var(--c)/2))}.cube .ft{transform:rotateX(90deg) translateZ(calc(var(--c)/2))}
-    .rock canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;pointer-events:none}
-    .tabs{display:flex;gap:6px;overflow-x:auto;margin-bottom:10px;flex-shrink:0;scrollbar-width:thin}.tab{white-space:nowrap;border:1px solid var(--line);background:#202b37;border-radius:11px;padding:7px 12px;cursor:pointer;font-size:13px}.tab.on{border-color:var(--gold);color:var(--gold);background:#392f20}.tab em{font-style:normal;background:var(--gold);color:#241a0b;border-radius:99px;padding:0 6px;font-size:11px;margin-inline-start:4px;font-weight:750}.tab em:empty{display:none}
-    .tabpane{overflow:auto;min-height:0;flex:1;display:flex;flex-direction:column}.tabpane[hidden]{display:none}.tabpane h3{margin:4px 0 10px;font-size:14px;color:var(--gold)}
-    .tabpane .claim{width:100%;padding:11px;border:0;border-radius:11px;background:var(--gold);color:#241a0b;font-weight:750;cursor:pointer}.tabpane .claim:disabled{opacity:.45;cursor:not-allowed}
-    main>*{min-width:0}.upgrades,.tabpane{min-width:0}.tabs{max-width:100%}
-    footer{text-align:center;color:#8391a0;font-size:12px;padding-top:2px}
-    @media(max-width:720px){.app{padding:12px;gap:11px}main{grid-template-columns:1fr;min-height:0}.mine{min-height:380px;padding:15px}.upgrades{max-height:400px}.stats{gap:7px}.stat{padding:9px 10px}.brand p{font-size:11px}}
-    @media(max-width:380px){.brand p{display:none}.stat span{font-size:11px}.stat{padding:8px}.mine{min-height:340px}}
-    @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+    :root{color-scheme:dark;--bg:#10151d;--panel:#19212c;--panel2:#222d3a;--line:#344253;--text:#f2f5f8;--muted:#a8b4c2;--gold:#ffc45c;--green:#73d6a1;--ore:#8895a4;--glow:#79899c}
+    *{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 32%,color-mix(in srgb,var(--glow) 22%,transparent),transparent 52%),linear-gradient(150deg,#141c26,var(--bg) 62%);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;user-select:none}button{font:inherit;color:inherit}.app{max-width:980px;min-height:100vh;margin:auto;padding:18px 20px 24px;display:flex;flex-direction:column;gap:16px}header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:4px 2px}.brand{display:flex;align-items:center;gap:12px}.logo{width:46px;height:46px;display:grid;place-items:center;border-radius:15px;background:#293747;font-size:25px}h1{font-size:clamp(18px,3vw,24px);margin:0}.brand p{margin:2px 0 0;color:var(--muted);font-size:13px}.tools{display:flex;gap:8px}.icon{width:42px;height:42px;border:1px solid var(--line);border-radius:13px;background:var(--panel);cursor:pointer}.icon:hover,.icon:focus-visible{border-color:var(--gold)}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.stat{background:linear-gradient(140deg,#1d2733,#17202a);border:1px solid #ffffff0d;border-radius:15px;padding:11px 15px}.stat span{color:var(--muted);font-size:12px}.stat strong{display:block;color:var(--gold);font-size:clamp(18px,3.8vw,25px);line-height:1.35;direction:ltr;text-align:right}.stat:nth-child(2) strong{color:var(--green)}main{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(270px,.9fr);gap:16px;flex:1;min-height:390px}.mine,.upgrades{background:linear-gradient(145deg,#1b2531,#151d27);border:1px solid #ffffff12;border-radius:20px;box-shadow:0 12px 35px #0002}.mine{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:22px;position:relative;overflow:hidden}.ore-label{color:var(--muted);font-size:14px}.ore-label b{color:var(--text);font-size:19px;margin-inline-start:5px}.health{width:min(360px,85%);height:12px;background:#0b1118;border:1px solid #ffffff12;border-radius:99px;margin:17px 0 15px;overflow:hidden}.health i{display:block;width:100%;height:100%;border-radius:inherit;background:linear-gradient(90deg,#ff9d4c,var(--gold));transition:width .12s}.rock{width:clamp(155px,26vw,225px);aspect-ratio:1;border:0;border-radius:43% 53% 46% 55%/52% 43% 57% 47%;background:radial-gradient(circle at 34% 28%,#bdc4ca,var(--ore) 48%,#252a31 100%);box-shadow:inset -20px -22px 35px #0007,inset 8px 8px 20px #ffffff20,0 22px 45px #0008;cursor:pointer;touch-action:manipulation;transition:filter .15s,transform .12s;position:relative}.rock:hover{filter:brightness(1.12)}.rock:active{transform:scale(.94)}.rock:focus-visible{outline:3px solid var(--gold);outline-offset:6px}.rock:after{content:"⛏️";position:absolute;inset:0;display:grid;place-items:center;font-size:clamp(36px,7vw,58px);pointer-events:none}.rock.shake{animation:shake .18s ease-in-out}@keyframes shake{25%{transform:translateX(-5px) rotate(-2deg)}75%{transform:translateX(5px) rotate(2deg)}}.hint{color:var(--muted);font-size:13px;margin:15px 0 0}.layers{display:flex;gap:8px;width:100%;overflow:auto;padding:18px 2px 2px;scrollbar-width:thin}.layer{white-space:nowrap;border:1px solid var(--line);background:#202b37;border-radius:11px;padding:8px 13px;cursor:pointer;font-size:13px}.layer.active{border-color:var(--gold);color:var(--gold);background:#392f20}.layer:disabled{opacity:.42;cursor:not-allowed}.upgrades{display:flex;flex-direction:column;padding:17px;min-height:0}.panel-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}.panel-heading h2{margin:0;font-size:18px}.panel-heading span{color:var(--muted);font-size:12px}.upgrade-list{display:flex;flex-direction:column;gap:9px;overflow:auto}.upgrade{display:grid;grid-template-columns:1fr auto;align-items:center;gap:10px;text-align:right;padding:12px 13px;border:1px solid #ffffff0b;background:var(--panel2);border-radius:13px;cursor:pointer}.upgrade:not(:disabled):hover{border-color:#ffc45c70;transform:translateY(-1px)}.upgrade:disabled{opacity:.52;cursor:not-allowed}.upgrade b{font-size:14px}.upgrade small{display:block;color:var(--muted);font-size:12px;margin-top:3px}.price{color:var(--gold);font-weight:750;white-space:nowrap;font-size:13px}.toast{position:fixed;top:18px;left:50%;transform:translateX(-50%) translateY(-12px);z-index:5;background:var(--gold);color:#241a0b;font-weight:750;padding:10px 16px;border-radius:12px;box-shadow:0 8px 24px #0005;opacity:0;pointer-events:none;transition:.2s}.toast.show{opacity:1;transform:translateX(-50%)}.modal{position:fixed;inset:0;z-index:4;background:#0009;display:grid;place-items:center;padding:18px}.modal[hidden]{display:none}.dialog{width:min(100%,390px);background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 20px 60px #0008}.dialog h2{margin:0 0 10px}.dialog p{color:var(--muted);line-height:1.6}.dialog button{width:100%;padding:11px;border:0;border-radius:11px;background:var(--panel2);cursor:pointer}.dialog button+button{margin-top:8px}footer{text-align:center;color:#8391a0;font-size:12px;padding-top:2px}@media(max-width:720px){.app{padding:12px;gap:11px}main{grid-template-columns:1fr;min-height:0}.mine{min-height:380px;padding:15px}.upgrades{max-height:400px}.stats{gap:7px}.stat{padding:9px 10px}.brand p{font-size:11px}}@media(max-width:380px){.brand p{display:none}.stat span{font-size:11px}.stat{padding:8px}.mine{min-height:340px}}@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
   </style>
 </head>
 <body>
   <div class="app">
-    <header>
-      <div class="brand"><div class="logo" aria-hidden="true">⛏️</div><div><h1>محاكي المنجم</h1><p>اكسر الصخور، اجمع الثروة، واغزُ أعماق المنجم!</p></div></div>
-      <div class="tools"><button class="icon" id="menuBtn" aria-label="القائمة" title="القائمة">☰</button><button class="icon" id="sound" aria-label="تشغيل أو إيقاف الصوت" title="الصوت">🔇</button><button class="icon" id="settings" aria-label="الإعدادات" title="الإعدادات">⚙️</button></div>
-    </header>
-    <section class="stats" aria-label="إحصائيات اللعبة"><div class="stat"><span>🪙 العملات</span><strong id="coins">0</strong></div><div class="stat"><span>⚙️ تعدين تلقائي</span><strong id="dps">0 /ث</strong></div><div class="stat"><span>🪨 الصخور المحطمة</span><strong id="broken">0</strong></div></section>
-    <main>
-      <section class="mine" aria-label="منطقة التعدين">
-        <div class="ore-label">المورد الحالي <b id="oreName">حجر</b></div>
-        <div class="health" role="progressbar" aria-label="متانة الصخرة" aria-valuemin="0" aria-valuemax="100"><i id="health"></i></div>
-        <button class="rock" id="rock" aria-label="اضغط لتعدين الصخرة"><canvas id="blockCv" width="320" height="320"></canvas></button><div id="combo"></div>
-        <p class="hint">اضغط على الصخرة للتعدين · كل قطعة تمنحك <b id="value">1</b> عملة</p>
-        <div class="layers" id="layers" aria-label="طبقات المنجم"></div>
-      </section>
-      <section class="upgrades">
-        <div class="tabs" id="tabs"><button class="tab on" data-tab="up">🛠 التطويرات</button><button class="tab" data-tab="quests">📋 المهام <em id="bQ"></em></button><button class="tab" data-tab="daily">🎁 السلسلة اليومية <em id="bD"></em></button><button class="tab" data-tab="ach">🏆 الإنجازات</button></div>
-        <div class="tabpane" id="pane_up"><div class="tabs" id="chips"></div><div class="upgrade-list" id="upgradeList"></div></div>
-        <div class="tabpane" id="pane_quests" hidden><div id="qList"></div></div>
-        <div class="tabpane" id="pane_daily" hidden><p class="hint" id="dStreak" style="margin:0 0 6px"></p><div class="cells" id="dCells"></div><button class="claim" id="dClaim">استلم هدية اليوم</button></div>
-        <div class="tabpane" id="pane_ach" hidden><div id="achList"></div></div>
-      </section>
-    </main>
-    <footer>تقدمك يُحفظ تلقائيًا على هذا الجهاز · الإصدار v2.9.1</footer>
+    <header><div class="brand"><div class="logo" aria-hidden="true">⛏️</div><div><h1>محاكي المنجم</h1><p>اكسر الصخور، اجمع الثروة، واغزُ أعماق المنجم!</p></div></div><div class="tools"><button class="icon" id="sound" aria-label="تشغيل أو إيقاف الصوت" title="الصوت">🔇</button><button class="icon" id="settings" aria-label="الإعدادات" title="الإعدادات">⚙️</button></div></header>
+    <section class="stats" aria-label="إحصائيات اللعبة"><div class="stat"><span>🪙 العملات</span><strong id="coins">0</strong></div><div class="stat"><span>⚙️ تعدين في الثانية</span><strong id="dps">0 /ث</strong></div><div class="stat"><span>🪨 الصخور المحطمة</span><strong id="broken">0</strong></div></section>
+    <main><section class="mine" aria-label="منطقة التعدين"><div class="ore-label">المورد الحالي <b id="oreName">حجر</b></div><div class="health" role="progressbar" aria-label="متانة الصخرة" aria-valuemin="0" aria-valuemax="100"><i id="health"></i></div><button class="rock" id="rock" aria-label="اضغط لتعدين الصخرة"></button><p class="hint">اضغط على الصخرة للتعدين · كل قطعة تمنحك <b id="value">1</b> عملة</p><div class="layers" id="layers" aria-label="طبقات المنجم"></div></section><section class="upgrades"><div class="panel-heading"><h2>🛠️ متجر التطويرات</h2><span>طوّر معداتك لتتقدم أسرع</span></div><div class="upgrade-list" id="upgradeList"></div></section></main>
+    <footer>تقدمك يُحفظ تلقائيًا على هذا الجهاز.</footer>
   </div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <div class="modal" id="menuModal" hidden><div class="dialog" role="dialog" aria-modal="true" aria-label="القائمة"><h2>☰ القائمة</h2><div id="mList"></div><button data-close style="margin-top:4px">إغلاق</button></div></div>
-  <div class="modal" id="listModal" hidden><div class="dialog" role="dialog" aria-modal="true" aria-labelledby="lTitle"><h2 id="lTitle"></h2><div id="lBody"></div><button id="lBack" style="margin-top:4px">رجوع للقائمة</button><button data-close style="margin-top:8px">إغلاق</button></div></div>
-  <div class="modal" id="modal" hidden><div class="dialog" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><h2 id="modalTitle">الإعدادات</h2><p id="stats"></p><label style="display:flex;gap:10px;align-items:center;margin:0 0 10px">الموسيقى <input id="mvol" type="range" min="0" max="100" style="flex:1;accent-color:var(--gold)"></label><button id="prestige" style="margin-bottom:8px">إعادة الحفر</button><button id="close" style="margin-top:8px">إغلاق</button></div></div>
+  <div class="modal" id="modal" hidden><div class="dialog" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><h2 id="modalTitle">الإعدادات</h2><p>إعادة ضبط اللعبة ستحذف تقدمك المحفوظ. اضغط مرتين للتأكيد.</p><button id="reset">إعادة ضبط التقدم</button><button id="close">إغلاق</button></div></div>
   <script>
-    window.addEventListener('error',e=>{
-      if(document.getElementById('errBox'))return;
-      const d=document.createElement('div');d.id='errBox';
-      d.style.cssText='position:fixed;bottom:0;left:0;right:0;z-index:99;background:#7a1f1f;color:#fff;padding:12px;font:13px/1.5 system-ui;direction:ltr;text-align:left';
-      d.textContent='Error: '+e.message+' (line '+e.lineno+')';
-      const b=document.createElement('button');b.textContent='مسح التقدم وإعادة التحميل';b.style.cssText='display:block;margin-top:8px;padding:8px 12px';
-      b.onclick=()=>{try{localStorage.clear()}catch(_e){}location.reload()};d.append(b);document.body.append(d);
-    });
     (()=>{
       'use strict';
       const ores=[
         {name:'حجر',value:1,hp:10,color:'#8895a4',cost:0},
-        {name:'فحم',value:3,hp:30,color:'#505761',cost:40},
-        {name:'حديد',value:9,hp:100,color:'#ad795c',cost:350},
-        {name:'ذهب',value:28,hp:380,color:'#e6b849',cost:3000},
-        {name:'ياقوت',value:100,hp:1600,color:'#d24e63',cost:25000},
-        {name:'بلّور',value:420,hp:7000,color:'#65bce0',cost:220000},
-        {name:'نيزك',value:1900,hp:32000,color:'#a17be0',cost:2000000},
-        {name:'قلب الأرض',value:9000,hp:150000,color:'#ff6b4a',cost:20000000}
+        {name:'فحم',value:3,hp:32,color:'#505761',cost:40},
+        {name:'حديد',value:9,hp:110,color:'#ad795c',cost:360},
+        {name:'ذهب',value:28,hp:420,color:'#e6b849',cost:3200},
+        {name:'ياقوت',value:100,hp:1800,color:'#d24e63',cost:28000},
+        {name:'بلّور',value:420,hp:8000,color:'#65bce0',cost:260000},
+        {name:'نيزك',value:1900,hp:38000,color:'#a17be0',cost:2400000}
       ];
       const upgrades=[
-        {id:'pick',name:'معول أقوى',desc:s=>`قوة الضربة: ${1+s.levels.pick}`,base:8,growth:1.38,max:100},
-        {id:'worker',name:'عامل تعدين',desc:s=>`يضرب تلقائيًا ${s.levels.worker} مرة في الثانية`,base:25,growth:1.45,max:100},
-        {id:'fortune',name:'حظ المنقّب',desc:s=>`قيمة الخام +${s.levels.fortune*20}%`,base:90,growth:1.6,max:50},
-        {id:'drill',name:'حفّار آلي',desc:s=>`ضرر آلي إضافي: ${s.levels.drill*5} في الثانية`,base:250,growth:1.7,max:50},
-        {id:'crit',name:'ضربة حرجة',desc:s=>`فرصة ${5+s.levels.crit*3}% لضربة x3`,base:40,growth:1.5,max:20},
-        {id:'cart',name:'عربة شحن',desc:s=>`دخل ثابت: ${compact(s.levels.cart*2)} عملة في الثانية`,base:60,growth:1.5,max:100},
-        {id:'gems',name:'مغناطيس الجواهر',desc:s=>`جواهر أكثر وتبقى أطول (${s.levels.gems}/5)`,base:150,growth:1.8,max:5},
-        {id:'combo',name:'ورشة الحماس',desc:s=>`سقف الحماس x${(2+s.levels.combo*.2).toFixed(1)}`,base:100,growth:1.6,max:15},
-        {id:'away',name:'عمال الليل',desc:s=>`أرباح الغياب ${50+s.levels.away*5}% وحتى ${8+s.levels.away} ساعات`,base:120,growth:1.7,max:10},
-        {id:'double',name:'دبل فلوس',desc:s=>`كل الأرباح x${1+Math.min(9,s.levels.double)} (الحد الأقصى x10)`,base:150,growth:2.3,max:9}
+        {id:'pick',name:'معول أقوى',desc:s=>`قوة الضربة: ${1+s.levels.pick}`,base:6,growth:1.55,max:100},
+        {id:'worker',name:'عامل تعدين',desc:s=>`يضرب تلقائيًا ${s.levels.worker} مرة في الثانية`,base:20,growth:1.65,max:100},
+        {id:'fortune',name:'حظ المنقّب',desc:s=>`قيمة الخام +${s.levels.fortune*20}%`,base:72,growth:1.9,max:50},
+        {id:'drill',name:'حفّار آلي',desc:s=>`ضرر آلي إضافي: ${s.levels.drill*5} في الثانية`,base:200,growth:2.1,max:50}
       ];
       const KEY='mining-simulator-save';
-      const initial=()=>({coins:0,levels:{pick:0,worker:0,fortune:0,drill:0,crit:0,cart:0,gems:0,combo:0,away:0,double:0},layer:0,unlocked:1,broken:0,total:0,stars:0,bosses:0,ach:[],daily:{streak:0,last:''},q:null,last:Date.now()});
+      const initial=()=>({coins:0,levels:{pick:0,worker:0,fortune:0,drill:0},layer:0,unlocked:1,broken:0,total:0,last:Date.now()});
       let state=initial();
-      try{const saved=JSON.parse(localStorage.getItem(KEY)||'null');if(saved&&typeof saved==='object'){state={...state,...saved,levels:{...state.levels,...(saved.levels||{})}}}}catch(_e){}
+      try{const saved=JSON.parse(localStorage.getItem(KEY)||'null');if(saved&&typeof saved==='object')state={...state,...saved,levels:{...state.levels,...(saved.levels||{})}}}catch(_e){}
       state.coins=Math.max(0,Number(state.coins)||0);
       state.layer=Math.max(0,Math.min(ores.length-1,Number(state.layer)||0));
       state.unlocked=Math.max(state.layer+1,Math.min(ores.length,Number(state.unlocked)||1));
-      state.broken=Math.max(0,Number(state.broken)||0);
-      state.total=Math.max(0,Number(state.total)||0);state.stars=Math.max(0,Math.floor(Number(state.stars)||0));state.bosses=Math.max(0,Number(state.bosses)||0);if(!Array.isArray(state.ach))state.ach=[];if(!state.daily||typeof state.daily!=='object')state.daily={streak:0,last:''};
-      let curMax=ores[state.layer].hp,hp=curMax,boss=false,buff=0,combo=0,lastTap=0,toastTimer,resetArmed=false,resetTimer,pArm=false;
+      state.broken=Math.max(0,Number(state.broken)||0);state.total=Math.max(0,Number(state.total)||0);
+      for(const id of Object.keys(initial().levels))state.levels[id]=Math.max(0,Math.min(100,Math.floor(Number(state.levels[id])||0)));
+      let hp=ores[state.layer].hp,toastTimer,resetArmed=false,resetTimer;
       const $=id=>document.getElementById(id);
-
-      /* ---------- أدوات مساعدة ---------- */
       const compact=n=>{if(!Number.isFinite(n))return'∞';if(n<1000)return Math.floor(n).toLocaleString('en-US');const units=['','K','M','B','T','Qa'];let u=0;while(n>=1000&&u<units.length-1){n/=1000;u++}return n.toFixed(n<10?1:0)+units[u]};
       const cost=u=>Math.floor(u.base*Math.pow(u.growth,state.levels[u.id]));
       const strength=()=>1+state.levels.pick;
       const damagePerSecond=()=>state.levels.worker*(1+state.levels.fortune*.1)+state.levels.drill*5;
-      const unitValue=()=>ores[state.layer].value*(1+state.levels.fortune*.2)*(1+Math.min(9,state.levels.double))*(1+state.stars*.1)*(Date.now()<buff?2:1);
+      const unitValue=()=>ores[state.layer].value*(1+state.levels.fortune*.2);
       function save(){state.last=Date.now();try{localStorage.setItem(KEY,JSON.stringify(state))}catch(_e){}}
       function notify(message){const el=$('toast');el.textContent=message;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),2400)}
-
-      /* ---------- الصوت ---------- */
-      let soundOn=true,ac=null,lastTone=0;
-      try{soundOn=localStorage.getItem('mining-sound')!=='0'}catch(_e){}
-      function tone(freq,dur,vol){
-        if(!soundOn)return;const now=performance.now();if(now-lastTone<70)return;lastTone=now;
-        try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();
-          const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type='triangle';o.frequency.value=freq;
-          g.gain.setValueAtTime(vol||.05,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+dur+.02)}catch(_e){}
-      }
+      let soundOn=false,ac=null,lastTone=0;try{soundOn=localStorage.getItem('mining-sound')==='1'}catch(_e){}
+      function tone(freq,dur,vol){if(!soundOn)return;const now=performance.now();if(now-lastTone<70)return;lastTone=now;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type='triangle';o.frequency.value=freq;g.gain.setValueAtTime(vol||.05,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+dur+.02)}catch(_e){}}
       const paintSound=()=>{$('sound').textContent=soundOn?'🔊':'🔇'};
-      /* موسيقى هادئة مولّدة بالكود (بيانو ناعم + صدى) وبصوت منخفض افتراضيًا */
-      let mvol=.25,mus=null;
-      try{const v=localStorage.getItem('mining-mvol');if(v!==null)mvol=Math.max(0,Math.min(1,+v||0))}catch(_e){}
-      const PENT=[261.63,293.66,329.63,392,440,523.25,587.33],CH=[[130.81,164.81,196,246.94],[110,130.81,164.81,196],[87.31,130.81,164.81,220],[98,146.83,196,246.94]];
-      function mnote(f,vol,at,rel){const t=ac.currentTime,o=a
+      const layerBtns=[],upRows=[];
+      function buildLayers(){const box=$('layers');layerBtns.length=0;ores.forEach((ore,index)=>{const b=document.createElement('button');b.className='layer';b.addEventListener('click',()=>{if(index<state.unlocked){state.layer=index;hp=ore.hp;render();save()}else if(index===state.unlocked&&state.coins>=ore.cost){state.coins-=ore.cost;state.unlocked++;state.layer=index;hp=ore.hp;notify('تم فتح طبقة '+ore.name+'!');tone(660,.25,.07);render();save()}});layerBtns.push(b);box.appendChild(b)})}
+      function updateLayers(){ores.forEach((ore,i)=>{const b=layerBtns[i],open=i<state.unlocked,cls='layer'+(i===state.layer?' active':''),txt=(open?'':'🔒 ')+ore.name+(open?'':' · '+compact(ore.cost));if(b.className!==cls)b.className=cls;if(b.textContent!==txt)b.textContent=txt;b.disabled=!open&&(i>state.unlocked||state.coins<ore.cost);b.setAttribute('aria-pressed',String(i===state.layer))})}
+      function buildUpgrades(){const box=$('upgradeList');upRows.length=0;upgrades.forEach(u=>{const b=document.createElement('button');b.className='upgrade';const text=document.createElement('span'),title=document.createElement('b'),desc=document.createElement('small');title.textContent=u.name;text.appendChild(title);text.appendChild(desc);const tag=document.createElement('span');tag.className='price';b.append(text,tag);b.addEventListener('click',()=>{const price=cost(u);if(state.coins<price||state.levels[u.id]>=u.max)return;state.coins-=price;state.levels[u.id]++;tone(520,.12);render();save()});upRows.push({b,desc,tag,u});box.appendChild(b)})}
+      function updateUpgrades(){upRows.forEach(({b,desc,tag,u})=>{const level=state.levels[u.id],price=cost(u),d=u.desc(state),t=level>=u.max?'الأقصى':compact(price)+' 🪙';if(desc.textContent!==d)desc.textContent=d;if(tag.textContent!==t)tag.textContent=t;b.disabled=level>=u.max||state.coins<price})}
+      function renderStats(){$('coins').textContent=compact(state.coins);$('dps').textContent=compact(damagePerSecond())+' /ث';$('broken').textContent=compact(state.broken);$('value').textContent=compact(unitValue());$('oreName').textContent=ores[state.layer].name;document.documentElement.style.setProperty('--ore',ores[state.layer].color);document.documentElement.style.setProperty('--glow',ores[state.layer].color)}
+      function renderHealth(){const max=ores[state.layer].hp,pct=Math.max(0,Math.min(100,hp/max*100));$('health').style.width=pct+'%';$('health').parentElement.setAttribute('aria-valuenow',String(Math.round(pct)))}
+      function render(){renderStats();renderHealth();updateLayers();updateUpgrades()}
+      function breakRock(){const reward=unitValue()*(Math.random()<.04?5:1);state.coins+=reward;state.total+=reward;state.broken++;hp+=ores[state.layer].hp;if(state.broken%50===0)notify('إنجاز! حطّمت '+compact(state.broken)+' صخرة');tone(700,.18,.06)}
+      function mine(amount){hp-=amount;let guard=0;while(hp<=0&&guard++<5000)breakRock();renderHealth();renderStats();updateLayers();updateUpgrades()}
+      function hitRock(){mine(strength());const rock=$('rock');rock.classList.remove('shake');void rock.offsetWidth;rock.classList.add('shake');tone(170+Math.random()*60,.08,.045);if(navigator.vibrate)navigator.vibrate(12)}
+      $('rock').addEventListener('pointerdown',event=>{event.preventDefault();hitRock()});$('rock').addEventListener('click',event=>{if(event.detail===0)hitRock()});
+      $('sound').addEventListener('click',()=>{soundOn=!soundOn;try{localStorage.setItem('mining-sound',soundOn?'1':'0')}catch(_e){}paintSound();tone(520,.12,.06);notify(soundOn?'تم تشغيل الصوت':'تم إيقاف الصوت')});
+      $('settings').addEventListener('click',()=>{$('modal').hidden=false;$('close').focus()});
+      function closeModal(){$('modal').hidden=true;resetArmed=false;clearTimeout(resetTimer);$('reset').textContent='إعادة ضبط التقدم'}
+      $('close').addEventListener('click',closeModal);$('modal').addEventListener('click',event=>{if(event.target===$('modal'))closeModal()});document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!$('modal').hidden)closeModal()});
+      $('reset').addEventListener('click',()=>{if(!resetArmed){resetArmed=true;$('reset').textContent='اضغط مرة ثانية للتأكيد';clearTimeout(resetTimer);resetTimer=setTimeout(()=>{resetArmed=false;$('reset').textContent='إعادة ضبط التقدم'},3500);return}state=initial();hp=ores[0].hp;save();render();closeModal();notify('تمت إعادة ضبط التقدم')});
+      const elapsed=Math.min(8*60*60,Math.max(0,(Date.now()-(Number(state.last)||Date.now()))/1000));const offline=Math.floor(elapsed*damagePerSecond()/ores[state.layer].hp*unitValue()*.5);if(offline>0){state.coins+=offline;state.total+=offline;setTimeout(()=>notify('مرحبًا بعودتك! كسبت '+compact(offline)+' عملة أثناء غيابك'),500)}
+      buildLayers();buildUpgrades();paintSound();render();setInterval(()=>{const dps=damagePerSecond();if(dps>0)mine(dps/10)},100);setInterval(save,3000);document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});window.addEventListener('pagehide',save);
+    })();
+  </script>
+</body>
+</html>
