@@ -108,24 +108,18 @@
       box-shadow: 0 0 16px rgba(255,196,92,.28); transition: width .12s ease;
     }
     .rock {
-      width: clamp(190px, 24vw, 260px); aspect-ratio: 1; border: 0; border-radius: 34%;
+      width: clamp(190px, 24vw, 260px); aspect-ratio: 1; border: 0; border-radius: 0;
       cursor: pointer; touch-action: manipulation; position: relative;
-      background:
-        linear-gradient(135deg, rgba(255,255,255,.16), transparent 38%),
-        radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--ore) 72%, white), var(--ore) 48%, #202833 82%);
-      box-shadow:
-        inset -25px -28px 38px rgba(0,0,0,.38),
-        inset 10px 10px 22px rgba(255,255,255,.11),
-        0 30px 48px rgba(0,0,0,.42);
+      background: none;
+      box-shadow: none;
+      filter: drop-shadow(0 18px 12px rgba(0,0,0,.55));
       transition: transform .08s, filter .12s;
     }
-    .rock::before {
-      content: "⛏"; position: absolute; inset: 0; display: grid; place-items: center;
-      font-size: clamp(48px, 7vw, 68px); filter: drop-shadow(0 5px 5px rgba(0,0,0,.55));
-    }
+    .rock::before { content: none; }
+    .rock canvas { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; pointer-events: none; }
     .rock:hover { filter: brightness(1.12); }
     .rock:active { transform: scale(.93) rotate(-2deg); }
-    .rock.boss { border-radius: 27%; animation: bossPulse 1.2s infinite alternate; box-shadow: 0 0 58px rgba(255,94,68,.48), 0 30px 48px rgba(0,0,0,.42); }
+    .rock.boss { animation: bossPulse 1.2s infinite alternate; filter: drop-shadow(0 0 22px rgba(255,94,68,.9)) drop-shadow(0 18px 12px rgba(0,0,0,.55)); }
     .rock.shake { animation: shake .16s ease-in-out; }
     @keyframes shake { 25% { transform: translateX(-8px) rotate(-3deg); } 75% { transform: translateX(8px) rotate(3deg); } }
     @keyframes bossPulse { to { filter: brightness(1.25); } }
@@ -241,7 +235,7 @@
       <section class="mine panel" aria-label="منطقة التعدين">
         <div class="ore-heading">المورد الحالي <b id="oreName">حجر</b></div>
         <div class="hp-wrap" role="progressbar" aria-label="متانة الصخرة" aria-valuemin="0" aria-valuemax="100"><i id="hpBar"></i></div>
-        <button class="rock" id="rock" aria-label="اضغط لتعدين الصخرة"></button>
+        <button class="rock" id="rock" aria-label="اضغط لتعدين الصخرة"><canvas id="blockCanvas" width="320" height="320"></canvas></button>
         <div class="combo" id="combo"></div>
         <p class="hint">اضغط للتعدين · القطعة الواحدة <b id="oreValue">1</b> عملة</p>
         <div class="layers" id="layers"></div>
@@ -382,6 +376,37 @@
       const pct=Math.max(0,Math.min(100,hp/maxHp*100));$("hpBar").style.width=pct+"%";
       $("hpBar").parentElement.setAttribute("aria-valuenow",String(Math.round(pct)));
       $("rock").classList.toggle("boss",boss);
+      paintBlock();
+    }
+
+    function paintBlock(){
+      const canvas=$("blockCanvas"), ctx=canvas.getContext("2d");
+      if(!ctx)return;
+      const size=canvas.width, a=size*.44, k=.866*a;
+      const top={x:size/2,y:size*.05}, u={x:k,y:a/2}, v={x:-k,y:a/2}, w={x:0,y:a};
+      const stage=Math.max(0,Math.min(9,Math.floor((1-hp/maxHp)*10)));
+      ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,size,size);ctx.imageSmoothingEnabled=false;
+      const ore=ores[state.layer].color;
+      const polygon=(points,shade)=>{
+        ctx.beginPath();ctx.moveTo(points[0].x,points[0].y);
+        points.slice(1).forEach(p=>ctx.lineTo(p.x,p.y));ctx.closePath();
+        ctx.fillStyle=shade||ore;ctx.fill();
+        ctx.strokeStyle="rgba(0,0,0,.22)";ctx.lineWidth=2;ctx.stroke();
+      };
+      const T=top, U={x:top.x+u.x,y:top.y+u.y}, V={x:top.x+v.x,y:top.y+v.y}, UV={x:top.x+u.x+v.x,y:top.y+u.y+v.y};
+      polygon([T,U,UV,V],"#aab3bd");
+      polygon([V,UV,{x:UV.x+w.x,y:UV.y+w.y},{x:V.x+w.x,y:V.y+w.y}],ore);
+      polygon([U,UV,{x:UV.x+w.x,y:UV.y+w.y},{x:U.x+w.x,y:U.y+w.y}],"rgba(0,0,0,.28)");
+      if(stage>0){
+        ctx.strokeStyle="rgba(28,24,20,.72)";ctx.lineWidth=2.5;ctx.lineCap="square";
+        const count=Math.ceil(stage*1.8);
+        for(let i=0;i<count;i++){
+          const cx=size*.5+(Math.random()-.5)*size*.18, cy=size*.39+(Math.random()-.5)*size*.12;
+          ctx.beginPath();ctx.moveTo(cx,cy);
+          ctx.lineTo(cx+(Math.random()-.5)*45,cy+25+(Math.random()*18));
+          ctx.lineTo(cx+(Math.random()-.5)*55,cy+55+(Math.random()*25));ctx.stroke();
+        }
+      }
     }
 
     function renderLayers(){
