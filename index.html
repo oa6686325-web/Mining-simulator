@@ -3,471 +3,676 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#10151d">
-  <meta name="description" content="لعبة تعدين ممتعة: اكسر الصخور، اجمع العملات، وطوّر معداتك. تلعب مباشرة في المتصفح.">
-  <title>محاكي المنجم — لعبة تعدين</title>
+  <meta name="theme-color" content="#090d14">
+  <meta name="description" content="لعبة محاكي المنجم — استكشف أعماق الأرض، طور معداتك، وحطم الزعماء.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22><text y=%2252%22 font-size=%2252%22>⛏️</text></svg>">
+  <title>محاكي المنجم — الإصدار الفائق</title>
   <style>
-    :root{color-scheme:dark;--bg:#10151d;--panel:#19212c;--panel2:#222d3a;--line:#344253;--text:#f2f5f8;--muted:#a8b4c2;--gold:#ffc45c;--green:#73d6a1;--glow:#79899c;--ore:#8895a4}
-    *{box-sizing:border-box}
-    body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 32%,color-mix(in srgb,var(--glow) 22%,transparent),transparent 52%),linear-gradient(150deg,#141c26,var(--bg) 62%);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;user-select:none;-webkit-user-select:none}
-    button{font:inherit;color:inherit}
-    .app{max-width:980px;min-height:100vh;margin:auto;padding:18px 20px 24px;display:flex;flex-direction:column;gap:16px}
-    header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:4px 2px}
-    .brand{display:flex;align-items:center;gap:12px}.logo{width:46px;height:46px;display:grid;place-items:center;border-radius:15px;background:#293747;font-size:25px;box-shadow:inset 0 0 0 1px #ffffff12}.brand h1{font-size:clamp(18px,3vw,24px);margin:0}.brand p{margin:2px 0 0;color:var(--muted);font-size:13px}
-    .tools{display:flex;gap:8px}.icon{width:42px;height:42px;border:1px solid var(--line);border-radius:13px;background:var(--panel);cursor:pointer}.icon:hover,.icon:focus-visible{border-color:var(--gold);outline:none}
-    .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.stat{background:linear-gradient(140deg,#1d2733,#17202a);border:1px solid #ffffff0d;border-radius:15px;padding:11px 15px}.stat span{color:var(--muted);font-size:12px}.stat strong{display:block;color:var(--gold);font-size:clamp(18px,3.8vw,25px);line-height:1.35;direction:ltr;text-align:right}.stat:nth-child(2) strong{color:var(--green)}
-    main{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(270px,.9fr);gap:16px;flex:1;min-height:390px}.mine,.upgrades{background:linear-gradient(145deg,#1b2531,#151d27);border:1px solid #ffffff12;border-radius:20px;box-shadow:0 12px 35px #0002}.mine{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:22px;position:relative;overflow:hidden}.mine:before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 78%,color-mix(in srgb,var(--glow) 20%,transparent),transparent 57%);pointer-events:none}.mine>*{position:relative}.ore-label{color:var(--muted);font-size:14px}.ore-label b{color:var(--text);font-size:19px;margin-inline-start:5px}.health{width:min(360px,85%);height:12px;background:#0b1118;border:1px solid #ffffff12;border-radius:99px;margin:17px 0 15px;overflow:hidden}.health i{display:block;width:100%;height:100%;border-radius:inherit;background:linear-gradient(90deg,#ff9d4c,var(--gold));transition:width .12s}.rock{width:clamp(155px,26vw,225px);aspect-ratio:1;border:0;border-radius:43% 53% 46% 55%/52% 43% 57% 47%;background:radial-gradient(circle at 34% 28%,#bdc4ca,var(--ore) 48%,#252a31 100%);box-shadow:inset -20px -22px 35px #0007,inset 8px 8px 20px #ffffff20,0 22px 45px #0008;cursor:pointer;touch-action:manipulation;transition:filter .15s,transform .12s;position:relative}.rock:hover{filter:brightness(1.12)}.rock:active{transform:scale(.94)}.rock:focus-visible{outline:3px solid var(--gold);outline-offset:6px}.rock::after{content:"⛏";position:absolute;inset:0;display:grid;place-items:center;font-size:clamp(36px,7vw,58px);filter:drop-shadow(0 3px 4px #0008);opacity:.88;pointer-events:none}.rock.shake{animation:shake .18s ease-in-out}@keyframes shake{25%{transform:translateX(-5px) rotate(-2deg)}75%{transform:translateX(5px) rotate(2deg)}}
-    .hint{color:var(--muted);font-size:13px;margin:15px 0 0}.layers{display:flex;gap:8px;width:100%;overflow:auto;padding:18px 2px 2px;scrollbar-width:thin}.layer{white-space:nowrap;border:1px solid var(--line);background:#202b37;border-radius:11px;padding:8px 13px;cursor:pointer;font-size:13px}.layer.active{border-color:var(--gold);color:var(--gold);background:#392f20}.layer:disabled{opacity:.42;cursor:not-allowed}
-    .upgrades{display:flex;flex-direction:column;padding:17px;min-height:0}.panel-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}.panel-heading h2{margin:0;font-size:18px}.panel-heading span{color:var(--muted);font-size:12px}.upgrade-list{display:flex;flex-direction:column;gap:9px;overflow:auto}.upgrade{display:grid;grid-template-columns:1fr auto;align-items:center;gap:10px;text-align:right;padding:12px 13px;border:1px solid #ffffff0b;background:var(--panel2);border-radius:13px;cursor:pointer}.upgrade:hover:not(:disabled){border-color:#ffc45c70;transform:translateY(-1px)}.upgrade:disabled{opacity:.52;cursor:not-allowed}.upgrade b{font-size:14px}.upgrade small{display:block;color:var(--muted);font-size:12px;margin-top:3px}.price{color:var(--gold);font-weight:750;white-space:nowrap;font-size:13px}
-    .toast{position:fixed;top:18px;left:50%;transform:translateX(-50%) translateY(-12px);z-index:5;background:var(--gold);color:#241a0b;font-weight:750;padding:10px 16px;border-radius:12px;box-shadow:0 8px 24px #0005;opacity:0;pointer-events:none;transition:.2s}.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
-    .modal{position:fixed;inset:0;z-index:4;background:#0009;display:grid;place-items:center;padding:18px}.modal[hidden]{display:none}.dialog{width:min(100%,390px);background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 20px 60px #0008}.dialog h2{margin:0 0 10px}.dialog p{color:var(--muted);line-height:1.6}.dialog button{width:100%;padding:11px;border:0;border-radius:11px;background:var(--panel2);cursor:pointer}.dialog button:hover,.dialog button:focus-visible{outline:1px solid var(--gold)}
-    .dialog{max-height:86vh;overflow:auto}.dialog h3{margin:14px 0 8px;font-size:15px;color:var(--gold)}
-    .cells{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}.cell{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:8px 4px;text-align:center;font-size:12px}.cell b{display:block;color:var(--gold);font-size:13px;margin-top:3px}.cell.done{opacity:.45}.cell.now{border-color:var(--gold);box-shadow:0 0 0 2px #ffc45c40}
-    .q{display:grid;grid-template-columns:1fr auto;gap:5px 10px;align-items:center;background:var(--panel2);border-radius:12px;padding:10px 12px;margin-bottom:8px;font-size:13px}.q.ok{color:var(--gold)}.q .bar{grid-column:1/-1;height:6px;background:#0b1118;border-radius:9px;overflow:hidden}.q .bar i{display:block;height:100%;background:var(--green)}
-    .q button,.dialog .claim{width:auto;padding:6px 12px;background:var(--gold);color:#241a0b;font-weight:750;border-radius:9px}.q button:disabled,.dialog .claim:disabled{opacity:.45;cursor:not-allowed}
-    .fl{position:fixed;z-index:6;pointer-events:none;font-weight:800;color:var(--gold);text-shadow:0 2px 4px #000a;animation:fl .8s forwards}.fl.c{color:#ff7a6b;font-size:1.3em}@keyframes fl{to{transform:translateY(-70px);opacity:0}}
-    .gem{position:fixed;z-index:4;border:0;background:none;font-size:42px;cursor:pointer;animation:bob 1s ease-in-out infinite alternate}@keyframes bob{to{transform:translateY(-8px)}}
-    #combo{color:var(--gold);font-weight:800;height:20px;font-size:14px;margin-top:6px}.rock.boss{box-shadow:inset -20px -22px 35px #0007,0 0 45px 10px #ff6b4acc}
-    .mi{display:flex;align-items:center;gap:12px;width:100%;margin-bottom:8px;padding:12px 14px;border:1px solid var(--line);background:var(--panel2);border-radius:12px;text-align:right;cursor:pointer;font-size:15px}.mi span:first-child{font-size:21px}.mi:hover,.mi:focus-visible{border-color:var(--gold)}.q span:first-child{line-height:1.5}
-    .rock{background:none;border-radius:0;box-shadow:none;--s:clamp(155px,26vw,225px);--c:calc(var(--s)*.6);perspective:900px;filter:drop-shadow(0 16px 12px #0009)}
-    .rock:hover{filter:brightness(1.12) drop-shadow(0 16px 12px #0009)}.rock::after{content:none}.rock.boss,.rock.boss:hover{box-shadow:none;filter:drop-shadow(0 0 22px #ff6b4a)}
-    .cube{position:absolute;left:50%;top:50%;display:block;width:var(--c);height:var(--c);margin:calc(var(--c)/-2) 0 0 calc(var(--c)/-2);transform-style:preserve-3d;transform:rotateX(-28deg) rotateY(45deg);pointer-events:none}
-    .cube .f{position:absolute;inset:0;display:block;background-size:100% 100%;image-rendering:pixelated;backface-visibility:hidden}
-    .cube .fl{transform:translateZ(calc(var(--c)/2))}.cube .fr{transform:rotateY(90deg) translateZ(calc(var(--c)/2))}.cube .ft{transform:rotateX(90deg) translateZ(calc(var(--c)/2))}
-    .rock canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;pointer-events:none}
-    .tabs{display:flex;gap:6px;overflow-x:auto;margin-bottom:10px;flex-shrink:0;scrollbar-width:thin}.tab{white-space:nowrap;border:1px solid var(--line);background:#202b37;border-radius:11px;padding:7px 12px;cursor:pointer;font-size:13px}.tab.on{border-color:var(--gold);color:var(--gold);background:#392f20}.tab em{font-style:normal;background:var(--gold);color:#241a0b;border-radius:99px;padding:0 6px;font-size:11px;margin-inline-start:4px;font-weight:750}.tab em:empty{display:none}
-    .tabpane{overflow:auto;min-height:0;flex:1;display:flex;flex-direction:column}.tabpane[hidden]{display:none}.tabpane h3{margin:4px 0 10px;font-size:14px;color:var(--gold)}
-    .tabpane .claim{width:100%;padding:11px;border:0;border-radius:11px;background:var(--gold);color:#241a0b;font-weight:750;cursor:pointer}.tabpane .claim:disabled{opacity:.45;cursor:not-allowed}
-    main>*{min-width:0}.upgrades,.tabpane{min-width:0}.tabs{max-width:100%}
-    footer{text-align:center;color:#8391a0;font-size:12px;padding-top:2px}
-    @media(max-width:720px){.app{padding:12px;gap:11px}main{grid-template-columns:1fr;min-height:0}.mine{min-height:380px;padding:15px}.upgrades{max-height:400px}.stats{gap:7px}.stat{padding:9px 10px}.brand p{font-size:11px}}
-    @media(max-width:380px){.brand p{display:none}.stat span{font-size:11px}.stat{padding:8px}.mine{min-height:340px}}
-    @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+    :root {
+      --bg: #090d14;
+      --surface: rgba(20, 28, 40, .92);
+      --surface-2: #202c3b;
+      --line: rgba(255, 255, 255, .09);
+      --text: #f4f7fb;
+      --muted: #a6b2c2;
+      --gold: #ffc95c;
+      --green: #64dda4;
+      --red: #ff765c;
+      --cyan: #70d9ff;
+      --ore: #8795a5;
+      --shadow: 0 18px 55px rgba(0, 0, 0, .34);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      min-height: 100dvh;
+      overflow-x: hidden;
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      background:
+        radial-gradient(circle at 50% -10%, color-mix(in srgb, var(--ore) 22%, transparent), transparent 36rem),
+        radial-gradient(circle at 10% 80%, rgba(112, 217, 255, .07), transparent 22rem),
+        linear-gradient(145deg, #111927, var(--bg) 62%);
+      -webkit-tap-highlight-color: transparent;
+    }
+    button, input { font: inherit; }
+    button { color: inherit; }
+    .app {
+      width: min(1180px, 100%);
+      min-height: 100vh;
+      min-height: 100dvh;
+      margin: auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      min-height: 64px;
+    }
+    .brand { display: flex; align-items: center; gap: 11px; }
+    .brand-mark {
+      width: 48px; height: 48px; display: grid; place-items: center;
+      border: 1px solid var(--line); border-radius: 16px;
+      background: linear-gradient(145deg, rgba(255,255,255,.12), rgba(255,255,255,.04));
+      box-shadow: var(--shadow); font-size: 26px;
+    }
+    h1 { margin: 0; font-size: clamp(20px, 4vw, 28px); }
+    .brand p { margin: 2px 0 0; color: var(--muted); font-size: 12px; }
+    .actions { display: flex; gap: 8px; }
+    .icon-btn {
+      width: 44px; height: 44px; border: 1px solid var(--line); border-radius: 14px;
+      background: var(--surface); cursor: pointer; transition: .18s ease;
+    }
+    .icon-btn:hover, .icon-btn:focus-visible { transform: translateY(-2px); border-color: var(--gold); outline: none; }
+    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 9px; }
+    .stat {
+      min-width: 0; padding: 10px 12px; border: 1px solid var(--line); border-radius: 15px;
+      background: linear-gradient(145deg, rgba(32,44,59,.96), rgba(18,25,36,.96));
+    }
+    .stat small { display: block; color: var(--muted); font-size: 11px; margin-bottom: 3px; }
+    .stat strong { display: block; direction: ltr; text-align: right; color: var(--gold); font-size: clamp(15px, 3vw, 23px); }
+    .stat:nth-child(2) strong { color: var(--green); }
+    .stat:nth-child(3) strong { color: var(--cyan); }
+    main { flex: 1; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(300px, .75fr); gap: 12px; min-height: 540px; }
+    .panel {
+      border: 1px solid var(--line); border-radius: 22px;
+      background: var(--surface); box-shadow: var(--shadow); backdrop-filter: blur(14px);
+    }
+    .mine {
+      min-height: 540px; position: relative; overflow: hidden;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 24px 18px 16px;
+    }
+    .mine::before {
+      content: ""; position: absolute; width: 26rem; height: 26rem; border-radius: 50%;
+      background: radial-gradient(circle, color-mix(in srgb, var(--ore) 24%, transparent), transparent 68%);
+      opacity: .85; pointer-events: none;
+    }
+    .mine > * { position: relative; z-index: 1; }
+    .ore-heading { font-size: 13px; color: var(--muted); }
+    .ore-heading b { color: var(--text); font-size: 20px; margin-inline-start: 5px; }
+    .hp-wrap {
+      width: min(420px, 88%); height: 14px; margin: 14px 0 12px;
+      border: 1px solid var(--line); border-radius: 99px; overflow: hidden; background: #090d13;
+    }
+    .hp-wrap i {
+      display: block; width: 100%; height: 100%; border-radius: inherit;
+      background: linear-gradient(90deg, var(--red), var(--gold), #fff0a8);
+      box-shadow: 0 0 16px rgba(255,196,92,.28); transition: width .12s ease;
+    }
+    .rock {
+      width: clamp(190px, 24vw, 260px); aspect-ratio: 1; border: 0; border-radius: 34%;
+      cursor: pointer; touch-action: manipulation; position: relative;
+      background:
+        linear-gradient(135deg, rgba(255,255,255,.16), transparent 38%),
+        radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--ore) 72%, white), var(--ore) 48%, #202833 82%);
+      box-shadow:
+        inset -25px -28px 38px rgba(0,0,0,.38),
+        inset 10px 10px 22px rgba(255,255,255,.11),
+        0 30px 48px rgba(0,0,0,.42);
+      transition: transform .08s, filter .12s;
+    }
+    .rock::before {
+      content: "⛏"; position: absolute; inset: 0; display: grid; place-items: center;
+      font-size: clamp(48px, 7vw, 68px); filter: drop-shadow(0 5px 5px rgba(0,0,0,.55));
+    }
+    .rock:hover { filter: brightness(1.12); }
+    .rock:active { transform: scale(.93) rotate(-2deg); }
+    .rock.boss { border-radius: 27%; animation: bossPulse 1.2s infinite alternate; box-shadow: 0 0 58px rgba(255,94,68,.48), 0 30px 48px rgba(0,0,0,.42); }
+    .rock.shake { animation: shake .16s ease-in-out; }
+    @keyframes shake { 25% { transform: translateX(-8px) rotate(-3deg); } 75% { transform: translateX(8px) rotate(3deg); } }
+    @keyframes bossPulse { to { filter: brightness(1.25); } }
+    .combo { height: 24px; margin-top: 8px; color: var(--gold); font-weight: 800; }
+    .hint { color: var(--muted); font-size: 12px; text-align: center; margin: 4px 0 12px; }
+    .hint b { color: var(--gold); }
+    .layers { display: flex; gap: 7px; width: 100%; overflow-x: auto; padding: 2px 2px 4px; scrollbar-width: thin; }
+    .layer {
+      flex: 0 0 auto; border: 1px solid var(--line); border-radius: 11px;
+      background: var(--surface-2); padding: 8px 12px; cursor: pointer; font-size: 12px;
+    }
+    .layer.active { color: var(--gold); border-color: var(--gold); background: rgba(255,201,92,.1); }
+    .layer:disabled { opacity: .42; cursor: not-allowed; }
+    .side { display: flex; flex-direction: column; min-height: 0; padding: 12px; }
+    .tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; scrollbar-width: thin; }
+    .tab {
+      flex: 0 0 auto; border: 1px solid var(--line); border-radius: 11px;
+      background: var(--surface-2); padding: 8px 10px; cursor: pointer; font-size: 12px;
+    }
+    .tab.active { color: var(--gold); border-color: var(--gold); background: rgba(255,201,92,.1); }
+    .badge { display: inline-grid; min-width: 18px; height: 18px; place-items: center; border-radius: 99px; background: var(--gold); color: #261d0b; font-size: 10px; margin-inline-start: 4px; }
+    .pane { display: none; flex: 1; min-height: 0; overflow-y: auto; }
+    .pane.active { display: block; }
+    .filter-tabs { display: flex; gap: 5px; overflow-x: auto; margin-bottom: 8px; }
+    .filter-tabs .tab { padding: 6px 9px; }
+    .upgrade {
+      width: 100%; display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 8px;
+      margin-bottom: 7px; padding: 11px 12px; border: 1px solid var(--line); border-radius: 13px;
+      background: var(--surface-2); text-align: right; cursor: pointer; transition: .16s;
+    }
+    .upgrade:hover:not(:disabled) { border-color: rgba(255,201,92,.55); transform: translateX(-3px); }
+    .upgrade:disabled { opacity: .48; cursor: not-allowed; }
+    .upgrade b { display: block; font-size: 13px; }
+    .upgrade small { display: block; margin-top: 3px; color: var(--muted); font-size: 11px; }
+    .price { direction: ltr; color: var(--gold); font-size: 12px; font-weight: 800; white-space: nowrap; }
+    .row { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center; margin-bottom: 7px; padding: 10px 11px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-2); font-size: 12px; }
+    .row.done { border-color: rgba(100,221,164,.32); }
+    .progress { grid-column: 1 / -1; height: 6px; border-radius: 99px; overflow: hidden; background: #0a0f16; }
+    .progress i { display: block; height: 100%; background: var(--green); }
+    .claim { width: 100%; border: 0; border-radius: 12px; background: var(--gold); color: #2a1d09; padding: 11px; font-weight: 850; cursor: pointer; }
+    .claim:disabled { opacity: .48; cursor: not-allowed; }
+    .daily-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; margin: 8px 0 10px; }
+    .day { padding: 8px 4px; border: 1px solid var(--line); border-radius: 11px; text-align: center; background: var(--surface-2); font-size: 11px; }
+    .day b { display: block; color: var(--gold); direction: ltr; margin-top: 3px; }
+    .day.done { opacity: .45; }
+    .day.today { border-color: var(--gold); box-shadow: 0 0 0 2px rgba(255,201,92,.12); }
+    footer { text-align: center; color: #8391a2; font-size: 11px; }
+    .toast {
+      position: fixed; z-index: 30; top: 18px; left: 50%; transform: translate(-50%, -20px);
+      max-width: calc(100% - 24px); border: 1px solid rgba(255,255,255,.12); border-radius: 12px;
+      background: #202b38; color: var(--text); box-shadow: var(--shadow); padding: 10px 15px;
+      opacity: 0; pointer-events: none; transition: .22s; font-size: 13px;
+    }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+    .modal { position: fixed; z-index: 40; inset: 0; display: grid; place-items: center; padding: 16px; background: rgba(3,6,10,.78); backdrop-filter: blur(8px); }
+    .modal.hidden { display: none; }
+    .dialog { width: min(430px, 100%); max-height: 86vh; overflow-y: auto; border: 1px solid var(--line); border-radius: 20px; background: #192330; box-shadow: var(--shadow); padding: 18px; }
+    .dialog h2 { margin: 0 0 12px; }
+    .dialog p { color: var(--muted); line-height: 1.7; }
+    .dialog .close { margin-top: 10px; }
+    .menu-item { width: 100%; display: flex; gap: 10px; align-items: center; margin-bottom: 7px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-2); padding: 11px 12px; text-align: right; cursor: pointer; }
+    .menu-item:hover { border-color: var(--gold); }
+    .gem {
+      position: fixed; z-index: 20; border: 0; background: transparent; font-size: 44px;
+      cursor: pointer; filter: drop-shadow(0 8px 10px rgba(0,0,0,.5));
+      animation: gemFloat 1s infinite alternate ease-in-out;
+    }
+    @keyframes gemFloat { to { transform: translateY(-10px) rotate(8deg); } }
+    .particle { position: fixed; z-index: 25; pointer-events: none; width: 7px; height: 7px; }
+    .float { position: fixed; z-index: 26; pointer-events: none; font-weight: 900; color: var(--gold); text-shadow: 0 3px 7px #000; direction: ltr; animation: floatUp .75s forwards; }
+    .float.crit { color: var(--red); font-size: 1.28em; }
+    @keyframes floatUp { to { transform: translateY(-70px) scale(.92); opacity: 0; } }
+    @media (max-width: 820px) {
+      .app { padding: 10px; }
+      main { grid-template-columns: 1fr; min-height: 0; }
+      .mine { min-height: 470px; }
+      .side { max-height: 480px; min-height: 380px; }
+      .stats { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 420px) {
+      .brand p { display: none; }
+      .brand-mark { width: 42px; height: 42px; }
+      .icon-btn { width: 40px; height: 40px; }
+      .mine { min-height: 440px; padding-inline: 10px; }
+      .rock { width: 180px; }
+      .daily-grid { grid-template-columns: repeat(4, minmax(58px, 1fr)); }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
   </style>
 </head>
 <body>
   <div class="app">
     <header>
-      <div class="brand"><div class="logo" aria-hidden="true">⛏️</div><div><h1>محاكي المنجم</h1><p>اكسر الصخور، اجمع الثروة، واغزُ أعماق المنجم!</p></div></div>
-      <div class="tools"><button class="icon" id="menuBtn" aria-label="القائمة" title="القائمة">☰</button><button class="icon" id="sound" aria-label="تشغيل أو إيقاف الصوت" title="الصوت">🔇</button><button class="icon" id="settings" aria-label="الإعدادات" title="الإعدادات">⚙️</button></div>
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">⛏️</div>
+        <div><h1>محاكي المنجم</h1><p>الإصدار الفائق · تقدمك محفوظ</p></div>
+      </div>
+      <div class="actions">
+        <button class="icon-btn" id="menuBtn" aria-label="القائمة">☰</button>
+        <button class="icon-btn" id="soundBtn" aria-label="الصوت">🔇</button>
+        <button class="icon-btn" id="settingsBtn" aria-label="الإعدادات">⚙️</button>
+      </div>
     </header>
-    <section class="stats" aria-label="إحصائيات اللعبة"><div class="stat"><span>🪙 العملات</span><strong id="coins">0</strong></div><div class="stat"><span>⚙️ تعدين تلقائي</span><strong id="dps">0 /ث</strong></div><div class="stat"><span>🪨 الصخور المحطمة</span><strong id="broken">0</strong></div></section>
+
+    <section class="stats" aria-label="الإحصائيات">
+      <div class="stat"><small>🪙 العملات</small><strong id="coins">0</strong></div>
+      <div class="stat"><small>⚙️ دخل التلقائي</small><strong id="dps">0 /ث</strong></div>
+      <div class="stat"><small>🪨 المحطّم</small><strong id="broken">0</strong></div>
+      <div class="stat"><small>⭐ النجوم</small><strong id="stars">0</strong></div>
+    </section>
+
     <main>
-      <section class="mine" aria-label="منطقة التعدين">
-        <div class="ore-label">المورد الحالي <b id="oreName">حجر</b></div>
-        <div class="health" role="progressbar" aria-label="متانة الصخرة" aria-valuemin="0" aria-valuemax="100"><i id="health"></i></div>
-        <button class="rock" id="rock" aria-label="اضغط لتعدين الصخرة"><canvas id="blockCv" width="320" height="320"></canvas></button><div id="combo"></div>
-        <p class="hint">اضغط على الصخرة للتعدين · كل قطعة تمنحك <b id="value">1</b> عملة</p>
-        <div class="layers" id="layers" aria-label="طبقات المنجم"></div>
+      <section class="mine panel" aria-label="منطقة التعدين">
+        <div class="ore-heading">المورد الحالي <b id="oreName">حجر</b></div>
+        <div class="hp-wrap" role="progressbar" aria-label="متانة الصخرة" aria-valuemin="0" aria-valuemax="100"><i id="hpBar"></i></div>
+        <button class="rock" id="rock" aria-label="اضغط لتعدين الصخرة"></button>
+        <div class="combo" id="combo"></div>
+        <p class="hint">اضغط للتعدين · القطعة الواحدة <b id="oreValue">1</b> عملة</p>
+        <div class="layers" id="layers"></div>
       </section>
-      <section class="upgrades">
-        <div class="tabs" id="tabs"><button class="tab on" data-tab="up">🛠 التطويرات</button><button class="tab" data-tab="quests">📋 المهام <em id="bQ"></em></button><button class="tab" data-tab="daily">🎁 السلسلة اليومية <em id="bD"></em></button><button class="tab" data-tab="ach">🏆 الإنجازات</button></div>
-        <div class="tabpane" id="pane_up"><div class="tabs" id="chips"></div><div class="upgrade-list" id="upgradeList"></div></div>
-        <div class="tabpane" id="pane_quests" hidden><div id="qList"></div></div>
-        <div class="tabpane" id="pane_daily" hidden><p class="hint" id="dStreak" style="margin:0 0 6px"></p><div class="cells" id="dCells"></div><button class="claim" id="dClaim">استلم هدية اليوم</button></div>
-        <div class="tabpane" id="pane_ach" hidden><div id="achList"></div></div>
-      </section>
+
+      <aside class="side panel">
+        <nav class="tabs" id="tabs" aria-label="التبويبات">
+          <button class="tab active" data-pane="upgrades">🛠 التطويرات</button>
+          <button class="tab" data-pane="quests">📋 المهام <span class="badge" id="questBadge"></span></button>
+          <button class="tab" data-pane="daily">🎁 السلسلة <span class="badge" id="dailyBadge"></span></button>
+          <button class="tab" data-pane="achievements">🏆 الإنجازات</button>
+        </nav>
+        <div class="pane active" id="pane-upgrades">
+          <div class="filter-tabs" id="filters"></div>
+          <div id="upgradeList"></div>
+        </div>
+        <div class="pane" id="pane-quests"><div id="questList"></div></div>
+        <div class="pane" id="pane-daily">
+          <p class="hint" id="dailyStatus"></p>
+          <div class="daily-grid" id="dailyGrid"></div>
+          <button class="claim" id="dailyClaim">استلم هدية اليوم</button>
+        </div>
+        <div class="pane" id="pane-achievements"><div id="achievementList"></div></div>
+      </aside>
     </main>
-    <footer>تقدمك يُحفظ تلقائيًا على هذا الجهاز · الإصدار v2.9.1</footer>
+    <footer>الحفظ التلقائي نشط · يحمّل تقدّمك كل 3 ثوانٍ · الإصدار 3.0 Ultra</footer>
   </div>
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <div class="modal" id="menuModal" hidden><div class="dialog" role="dialog" aria-modal="true" aria-label="القائمة"><h2>☰ القائمة</h2><div id="mList"></div><button data-close style="margin-top:4px">إغلاق</button></div></div>
-  <div class="modal" id="listModal" hidden><div class="dialog" role="dialog" aria-modal="true" aria-labelledby="lTitle"><h2 id="lTitle"></h2><div id="lBody"></div><button id="lBack" style="margin-top:4px">رجوع للقائمة</button><button data-close style="margin-top:8px">إغلاق</button></div></div>
-  <div class="modal" id="modal" hidden><div class="dialog" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><h2 id="modalTitle">الإعدادات</h2><p id="stats"></p><label style="display:flex;gap:10px;align-items:center;margin:0 0 10px">الموسيقى <input id="mvol" type="range" min="0" max="100" style="flex:1;accent-color:var(--gold)"></label><button id="prestige" style="margin-bottom:8px">إعادة الحفر</button><button id="close" style="margin-top:8px">إغلاق</button></div></div>
+
+  <div class="toast" id="toast" role="status"></div>
+  <div class="modal hidden" id="menuModal"><div class="dialog"><h2>القائمة</h2><div id="menuItems"></div><button class="claim close" data-close>إغلاق</button></div></div>
+  <div class="modal hidden" id="settingsModal">
+    <div class="dialog">
+      <h2>الإعدادات</h2>
+      <p id="settingsStats"></p>
+      <label style="display:flex;align-items:center;gap:10px;margin:12px 0">مستوى الصوت <input id="volume" type="range" min="0" max="100" style="flex:1"></label>
+      <button class="claim" id="prestigeBtn" style="margin-bottom:8px">إعادة الحفر</button>
+      <button class="claim close" data-close>إغلاق</button>
+    </div>
+  </div>
+
   <script>
-    window.addEventListener('error',e=>{
-      if(document.getElementById('errBox'))return;
-      const d=document.createElement('div');d.id='errBox';
-      d.style.cssText='position:fixed;bottom:0;left:0;right:0;z-index:99;background:#7a1f1f;color:#fff;padding:12px;font:13px/1.5 system-ui;direction:ltr;text-align:left';
-      d.textContent='Error: '+e.message+' (line '+e.lineno+')';
-      const b=document.createElement('button');b.textContent='مسح التقدم وإعادة التحميل';b.style.cssText='display:block;margin-top:8px;padding:8px 12px';
-      b.onclick=()=>{try{localStorage.clear()}catch(_e){}location.reload()};d.append(b);document.body.append(d);
+  (() => {
+    "use strict";
+    const OLD_KEY = "mining-simulator-save";
+    const KEY = "mining-simulator-save-v3";
+    const ores = [
+      {name:"حجر", value:1, hp:10, cost:0, color:"#8795a5"},
+      {name:"فحم", value:3, hp:30, cost:30, color:"#505761"},
+      {name:"حديد", value:9, hp:100, cost:250, color:"#ad795c"},
+      {name:"ذهب", value:28, hp:380, cost:2000, color:"#e6b849"},
+      {name:"ياقوت", value:100, hp:1600, cost:15000, color:"#d24e63"},
+      {name:"بلّور", value:420, hp:7000, cost:130000, color:"#65bce0"},
+      {name:"نيزك", value:1900, hp:32000, cost:1200000, color:"#a17be0"},
+      {name:"قلب الأرض", value:9000, hp:150000, cost:12000000, color:"#ff6b4a"},
+      {name:"نواة الفضاء", value:50000, hp:700000, cost:90000000, color:"#7ff3ff"},
+      {name:"جوهرة الخلق", value:300000, hp:3000000, cost:700000000, color:"#f18cff"}
+    ];
+    const upgrades = [
+      {id:"pick", name:"معول أسطوري", desc:s=>`قوة الضربة: ${1+s.levels.pick}`, base:5, growth:1.32, max:150, cat:"power"},
+      {id:"worker", name:"فرقة عمال", desc:s=>`التعدين التلقائي: ${compact(s.levels.worker)} ضربة/ث`, base:18, growth:1.38, max:150, cat:"auto"},
+      {id:"fortune", name:"حظ المنقّب", desc:s=>`قيمة الخام +${s.levels.fortune*25}%`, base:60, growth:1.48, max:100, cat:"wealth"},
+      {id:"drill", name:"منصة حفّار", desc:s=>`ضرر آلي إضافي: ${compact(s.levels.drill*5)}/ث`, base:160, growth:1.56, max:100, cat:"auto"},
+      {id:"crit", name:"قاطع الحمم", desc:s=>`فرصة ضربة حرجة: ${5+s.levels.crit*4}%`, base:30, growth:1.44, max:30, cat:"power"},
+      {id:"cart", name:"قطار الشحن", desc:s=>`دخل ثابت: ${compact(s.levels.cart*5)}/ث`, base:45, growth:1.42, max:150, cat:"wealth"},
+      {id:"gems", name:"مغناطيس الخلق", desc:s=>`مدة الجواهر أعلى: ${s.levels.gems}/8`, base:120, growth:1.65, max:8, cat:"wealth"},
+      {id:"combo", name:"سلسلة الحماس", desc:s=>`سقف الحماس x${(2+s.levels.combo*.25).toFixed(1)}`, base:80, growth:1.52, max:20, cat:"power"},
+      {id:"offline", name:"عمال الأعماق", desc:s=>`أرباح الغياب: ${60+s.levels.offline*8}%`, base:100, growth:1.58, max:15, cat:"wealth"},
+      {id:"double", name:"مضاعف الثروة", desc:s=>`مضاعف عام x${1+s.levels.double}`, base:140, growth:2.05, max:20, cat:"wealth"}
+    ];
+    const $ = id => document.getElementById(id);
+    const compact = n => {
+      n = Number(n) || 0;
+      if (n < 1000) return Math.floor(n).toLocaleString("en-US");
+      const units=["","K","M","B","T","Qa","Qi","Sx"];
+      let i=0; while(n>=1000 && i<units.length-1){n/=1000;i++}
+      return n.toFixed(n<10?2:n<100?1:0)+units[i];
+    };
+    const initial = () => ({
+      coins:0, total:0, broken:0, bosses:0, stars:0, layer:0, unlocked:1,
+      levels:{pick:0,worker:0,fortune:0,drill:0,crit:0,cart:0,gems:0,combo:0,offline:0,double:0},
+      achievements:[], daily:{streak:0,last:""}, quests:null, last:Date.now()
     });
-    (()=>{
-      'use strict';
-      const ores=[
-        {name:'حجر',value:1,hp:10,color:'#8895a4',cost:0},
-        {name:'فحم',value:3,hp:30,color:'#505761',cost:40},
-        {name:'حديد',value:9,hp:100,color:'#ad795c',cost:350},
-        {name:'ذهب',value:28,hp:380,color:'#e6b849',cost:3000},
-        {name:'ياقوت',value:100,hp:1600,color:'#d24e63',cost:25000},
-        {name:'بلّور',value:420,hp:7000,color:'#65bce0',cost:220000},
-        {name:'نيزك',value:1900,hp:32000,color:'#a17be0',cost:2000000},
-        {name:'قلب الأرض',value:9000,hp:150000,color:'#ff6b4a',cost:20000000}
-      ];
-      const upgrades=[
-        {id:'pick',name:'معول أقوى',desc:s=>`قوة الضربة: ${1+s.levels.pick}`,base:8,growth:1.38,max:100},
-        {id:'worker',name:'عامل تعدين',desc:s=>`يضرب تلقائيًا ${s.levels.worker} مرة في الثانية`,base:25,growth:1.45,max:100},
-        {id:'fortune',name:'حظ المنقّب',desc:s=>`قيمة الخام +${s.levels.fortune*20}%`,base:90,growth:1.6,max:50},
-        {id:'drill',name:'حفّار آلي',desc:s=>`ضرر آلي إضافي: ${s.levels.drill*5} في الثانية`,base:250,growth:1.7,max:50},
-        {id:'crit',name:'ضربة حرجة',desc:s=>`فرصة ${5+s.levels.crit*3}% لضربة x3`,base:40,growth:1.5,max:20},
-        {id:'cart',name:'عربة شحن',desc:s=>`دخل ثابت: ${compact(s.levels.cart*2)} عملة في الثانية`,base:60,growth:1.5,max:100},
-        {id:'gems',name:'مغناطيس الجواهر',desc:s=>`جواهر أكثر وتبقى أطول (${s.levels.gems}/5)`,base:150,growth:1.8,max:5},
-        {id:'combo',name:'ورشة الحماس',desc:s=>`سقف الحماس x${(2+s.levels.combo*.2).toFixed(1)}`,base:100,growth:1.6,max:15},
-        {id:'away',name:'عمال الليل',desc:s=>`أرباح الغياب ${50+s.levels.away*5}% وحتى ${8+s.levels.away} ساعات`,base:120,growth:1.7,max:10},
-        {id:'double',name:'دبل فلوس',desc:s=>`كل الأرباح x${1+Math.min(9,s.levels.double)} (الحد الأقصى x10)`,base:150,growth:2.3,max:9}
-      ];
-      const KEY='mining-simulator-save';
-      const initial=()=>({coins:0,levels:{pick:0,worker:0,fortune:0,drill:0,crit:0,cart:0,gems:0,combo:0,away:0,double:0},layer:0,unlocked:1,broken:0,total:0,stars:0,bosses:0,ach:[],daily:{streak:0,last:''},q:null,last:Date.now()});
-      let state=initial();
-      try{const saved=JSON.parse(localStorage.getItem(KEY)||'null');if(saved&&typeof saved==='object'){state={...state,...saved,levels:{...state.levels,...(saved.levels||{})}}}}catch(_e){}
-      state.coins=Math.max(0,Number(state.coins)||0);
-      state.layer=Math.max(0,Math.min(ores.length-1,Number(state.layer)||0));
-      state.unlocked=Math.max(state.layer+1,Math.min(ores.length,Number(state.unlocked)||1));
-      state.broken=Math.max(0,Number(state.broken)||0);
-      state.total=Math.max(0,Number(state.total)||0);state.stars=Math.max(0,Math.floor(Number(state.stars)||0));state.bosses=Math.max(0,Number(state.bosses)||0);if(!Array.isArray(state.ach))state.ach=[];if(!state.daily||typeof state.daily!=='object')state.daily={streak:0,last:''};
-      let curMax=ores[state.layer].hp,hp=curMax,boss=false,buff=0,combo=0,lastTap=0,toastTimer,resetArmed=false,resetTimer,pArm=false;
-      const $=id=>document.getElementById(id);
-
-      /* ---------- أدوات مساعدة ---------- */
-      const compact=n=>{if(!Number.isFinite(n))return'∞';if(n<1000)return Math.floor(n).toLocaleString('en-US');const units=['','K','M','B','T','Qa'];let u=0;while(n>=1000&&u<units.length-1){n/=1000;u++}return n.toFixed(n<10?1:0)+units[u]};
-      const cost=u=>Math.floor(u.base*Math.pow(u.growth,state.levels[u.id]));
-      const strength=()=>1+state.levels.pick;
-      const damagePerSecond=()=>state.levels.worker*(1+state.levels.fortune*.1)+state.levels.drill*5;
-      const unitValue=()=>ores[state.layer].value*(1+state.levels.fortune*.2)*(1+Math.min(9,state.levels.double))*(1+state.stars*.1)*(Date.now()<buff?2:1);
-      function save(){state.last=Date.now();try{localStorage.setItem(KEY,JSON.stringify(state))}catch(_e){}}
-      function notify(message){const el=$('toast');el.textContent=message;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),2400)}
-
-      /* ---------- الصوت ---------- */
-      let soundOn=true,ac=null,lastTone=0;
-      try{soundOn=localStorage.getItem('mining-sound')!=='0'}catch(_e){}
-      function tone(freq,dur,vol){
-        if(!soundOn)return;const now=performance.now();if(now-lastTone<70)return;lastTone=now;
-        try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();
-          const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type='triangle';o.frequency.value=freq;
-          g.gain.setValueAtTime(vol||.05,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+dur+.02)}catch(_e){}
+    let state = initial();
+    try {
+      const saved = JSON.parse(localStorage.getItem(KEY) || localStorage.getItem(OLD_KEY) || "null");
+      if(saved && typeof saved==="object"){
+        state={...initial(),...saved,levels:{...initial().levels,...(saved.levels||{})},daily:{...initial().daily,...(saved.daily||{})}};
       }
-      const paintSound=()=>{$('sound').textContent=soundOn?'🔊':'🔇'};
-      /* موسيقى هادئة مولّدة بالكود (بيانو ناعم + صدى) وبصوت منخفض افتراضيًا */
-      let mvol=.25,mus=null;
-      try{const v=localStorage.getItem('mining-mvol');if(v!==null)mvol=Math.max(0,Math.min(1,+v||0))}catch(_e){}
-      const PENT=[261.63,293.66,329.63,392,440,523.25,587.33],CH=[[130.81,164.81,196,246.94],[110,130.81,164.81,196],[87.31,130.81,164.81,220],[98,146.83,196,246.94]];
-      function mnote(f,vol,at,rel){const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+at);g.gain.exponentialRampToValueAtTime(.0001,t+at+rel);o.connect(g);g.connect(mus.bus);o.start(t);o.stop(t+at+rel+.05)}
-      function piano(f,v){mnote(f,v,.03,4.8);mnote(f*2,v*.22,.03,2.2);mnote(f*3,v*.07,.02,.8)}
-      const musicGain=()=>soundOn?mvol*.5:0;
-      function startMusic(){
-        if(mus||!soundOn)return;
-        try{
-          ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();
-          const master=ac.createGain(),bus=ac.createGain(),dl=ac.createDelay(2),fb=ac.createGain(),lp=ac.createBiquadFilter();
-          master.gain.value=musicGain();master.connect(ac.destination);
-          dl.delayTime.value=.6;fb.gain.value=.45;lp.type='lowpass';lp.frequency.value=2200;
-          bus.connect(master);bus.connect(dl);dl.connect(lp);lp.connect(fb);fb.connect(dl);lp.connect(master);
-          mus={master,bus,s:0,m:2};
-          setInterval(()=>{
-            if(!soundOn||mvol<=.01||document.hidden)return;
-            const s=mus.s%16,bar=Math.floor(mus.s/16)%4;
-            if(s%8===0)piano(CH[bar][0],.1);
-            if(s===4||s===12)piano(CH[bar][1+Math.floor(Math.random()*3)],.05);
-            if(Math.random()<.38){mus.m=Math.max(0,Math.min(PENT.length-1,mus.m+[-2,-1,0,1,1,2][Math.floor(Math.random()*6)]));piano(PENT[mus.m],.07)}
-            mus.s++;
-          },1100);
-        }catch(_e){}
-      }
-      function setMusicVol(v){mvol=v;if(mus)mus.master.gain.value=musicGain();try{localStorage.setItem('mining-mvol',String(v))}catch(_e){}}
+    } catch (_) {}
+    state.coins=Math.max(0,Number(state.coins)||0);
+    state.total=Math.max(0,Number(state.total)||0);
+    state.broken=Math.max(0,Number(state.broken)||0);
+    state.stars=Math.max(0,Math.floor(Number(state.stars)||0));
+    state.layer=Math.max(0,Math.min(ores.length-1,Number(state.layer)||0));
+    state.unlocked=Math.max(state.layer+1,Math.min(ores.length,Number(state.unlocked)||1));
+    if(!Array.isArray(state.achievements))state.achievements=[];
 
-      /* ---------- الواجهة (تُبنى مرة واحدة وتُحدَّث في مكانها) ---------- */
-      /* ---------- المهام والإنجازات والهدية اليومية ---------- */
-      const dayKey=()=>new Date().toDateString();
-      const yesterdayKey=()=>{const d=new Date();d.setDate(d.getDate()-1);return d.toDateString()};
-      const base=()=>Math.max(100,Math.floor(Math.sqrt(state.total+1)*25));
-      const QS=[{k:'b',n:'حطّم 60 صخرة',t:60,m:2},{k:'e',n:'اكسب 1.5K عملة',t:1500,m:2},{k:'g',n:'اجمع 3 جواهر',t:3,m:3},{k:'c',n:'نفّذ 15 ضربة حرجة',t:15,m:3},{k:'u',n:'اشترِ 5 تطويرات',t:5,m:2}];
-      const DAYS=[1,2,4,7,12,20,40];
-      const ACH=[
-        {n:'حطّم 100 صخرة',ok:()=>state.broken>=100,m:3},{n:'حطّم 1000 صخرة',ok:()=>state.broken>=1000,m:20},{n:'حطّم 10000 صخرة',ok:()=>state.broken>=1e4,m:200},
-        {n:'افتح 4 طبقات',ok:()=>state.unlocked>=4,m:10},{n:'افتح كل الطبقات',ok:()=>state.unlocked>=ores.length,m:300},
-        {n:'عامل بمستوى 10',ok:()=>state.levels.worker>=10,m:8},{n:'جرّب كل التطويرات',ok:()=>upgrades.every(u=>state.levels[u.id]>=1),m:15},
-        {n:'اجمع 100K عملة',ok:()=>state.total>=1e5,m:30},{n:'اجمع مليون عملة',ok:()=>state.total>=1e6,m:100},
-        {n:'احصل على نجمة',ok:()=>state.stars>=1,m:50},{n:'حطّم زعيمًا',ok:()=>state.bosses>=1,m:12}
-      ];
-      const rankName=()=>state.stars>=10?'سيد المنجم':state.stars>=6?'معلّم':state.stars>=3?'خبير':state.stars>=1?'عامل':'مبتدئ';
-      function ensureQ(){if(!state.q||state.q.d!==dayKey())state.q={d:dayKey(),p:{b:0,e:0,g:0,c:0,u:0},done:[]}}
-      function qa(k,n){ensureQ();state.q.p[k]+=n}
-            function checkAch(){ACH.forEach((a,i)=>{if(!state.ach.includes(i)&&a.ok()){state.ach.push(i);const r=base()*a.m;state.coins+=r;state.total+=r;notify('إنجاز: '+a.n+' (+'+compact(r)+')');tone(880,.3,.07)}})}
-      function dailyState(){const d=state.daily;if(d.last===dayKey())return{claimed:true,day:(d.streak-1)%7};return{claimed:false,day:d.last===yesterdayKey()?d.streak%7:0}}
-      function paintDaily(){
-        const st=dailyState(),box=$('dCells');box.replaceChildren();
-        DAYS.forEach((m,i)=>{const c=document.createElement('div');c.className='cell'+(i<(st.claimed?st.day+1:st.day)?' done':'')+(!st.claimed&&i===st.day?' now':'');c.textContent='يوم '+(i+1);const b=document.createElement('b');b.textContent=compact(base()*m);c.append(b);box.append(c)});
-        $('dClaim').disabled=st.claimed;$('dClaim').textContent=st.claimed?'استلمت هدية اليوم، ارجع بكرة':'استلم هدية اليوم';
-      }
-      const starGain=()=>Math.max(0,Math.floor(Math.sqrt(state.total/20000))-state.stars);
-      function paintSet(){$('stats').textContent='النجوم: '+state.stars+' (+'+state.stars*10+'%) · صخور: '+compact(state.broken)+' · إجمالي الأرباح: '+compact(state.total);const g=starGain();$('prestige').textContent='إعادة الحفر: +'+g+' نجمة (كل نجمة +10% للأبد)';$('prestige').disabled=g<1}
-      function floatTxt(x,y,t,c){const d=document.createElement('div');d.className='fl'+(c?' c':'');d.textContent=t;d.style.left=(x-20)+'px';d.style.top=(y-30)+'px';document.body.append(d);setTimeout(()=>d.remove(),800)}
+    let hp=ores[state.layer].hp, maxHp=hp, boss=false, combo=0, lastHit=0, buffUntil=0;
+    let soundOn=true, volume=.25, audio=null, toastTimer;
+    let currentTab="upgrades", currentFilter="all";
+    try{soundOn=localStorage.getItem("mining-sound-v3")!=="0"}catch(_){}
+    try{volume=Math.max(0,Math.min(1,Number(localStorage.getItem("mining-volume-v3")??.25)))}catch(_){}
 
-      let qRows=[],curTab='up',cat='all';
-      const CAT={pick:'hit',crit:'hit',combo:'hit',worker:'auto',drill:'auto',cart:'auto',fortune:'wealth',gems:'wealth',away:'wealth',double:'wealth'};
-      const CATS=[['all','الكل'],['hit','⛏ الضرب'],['auto','⚙️ الأتمتة'],['wealth','💰 الثروة']];
-      const layerBtns=[],upRows=[];
-      function buildLayers(){
-        const box=$('layers');box.replaceChildren();layerBtns.length=0;
-        ores.forEach((ore,index)=>{
-          const b=document.createElement('button');b.className='layer';
-          b.addEventListener('click',()=>{
-            if(index<state.unlocked){state.layer=index;newRock();render();save()}
-            else if(index===state.unlocked&&state.coins>=ore.cost){state.coins-=ore.cost;state.unlocked++;state.layer=index;newRock();notify('تم فتح طبقة '+ore.name+'!');tone(660,.25,.07);render();save()}
-          });
-          layerBtns.push(b);box.append(b);
-        });
-      }
-      function updateLayers(){
+    function save(){state.last=Date.now();try{localStorage.setItem(KEY,JSON.stringify(state));localStorage.setItem(OLD_KEY,JSON.stringify(state))}catch(_){notify("تعذر الحفظ على هذا المتصفح")}}
+    function notify(text){
+      $("toast").textContent=text;$("toast").classList.add("show");
+      clearTimeout(toastTimer);toastTimer=setTimeout(()=>$("toast").classList.remove("show"),2200);
+    }
+    function tone(freq=.45,duration=.08){
+      if(!soundOn||volume<=0)return;
+      try{
+        audio=audio||new(window.AudioContext||window.webkitAudioContext)();
+        if(audio.state==="suspended")audio.resume();
+        const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime;
+        o.type="triangle";o.frequency.value=freq;g.gain.setValueAtTime(volume*.12,t);g.gain.exponentialRampToValueAtTime(.0001,t+duration);
+        o.connect(g);g.connect(audio.destination);o.start(t);o.stop(t+duration+.02);
+      }catch(_){}
+    }
+
+    const cost=u=>Math.floor(u.base*Math.pow(u.growth,state.levels[u.id]));
+    const strength=()=>1+state.levels.pick;
+    const dps=()=>state.levels.worker*(1+state.levels.fortune*.08)+state.levels.drill*5;
+    const permanent=()=>1+state.stars*.1;
+    const unitValue=()=>{
+      let v=ores[state.layer].value*(1+state.levels.fortune*.25)*(1+state.levels.double)*(1+state.stars*.1);
+      if(Date.now()<buffUntil)v*=2;
+      return v;
+    };
+    const starGain=()=>Math.max(0,Math.floor(Math.sqrt(state.total/12000))-state.stars);
+
+    function renderStats(){
+      $("coins").textContent=compact(state.coins);$("dps").textContent=compact(dps())+" /ث";
+      $("broken").textContent=compact(state.broken);$("stars").textContent=compact(state.stars);
+      $("oreName").textContent=ores[state.layer].name;$("oreValue").textContent=compact(unitValue());
+      document.documentElement.style.setProperty("--ore",ores[state.layer].color);
+    }
+    function renderHealth(){
+      const pct=Math.max(0,Math.min(100,hp/maxHp*100));$("hpBar").style.width=pct+"%";
+      $("hpBar").parentElement.setAttribute("aria-valuenow",String(Math.round(pct)));
+      $("rock").classList.toggle("boss",boss);
+    }
+
+    function renderLayers(){
+      const box=$("layers");if(!box.childElementCount){
         ores.forEach((ore,i)=>{
-          const b=layerBtns[i],open=i<state.unlocked;
-          const cls='layer'+(i===state.layer?' active':''),txt=(open?'':'🔒 ')+ore.name+(open?'':' · '+compact(ore.cost));
-          if(b.className!==cls)b.className=cls;
-          if(b.textContent!==txt)b.textContent=txt;
-          b.disabled=!open&&(i>state.unlocked||state.coins<ore.cost);
-          b.setAttribute('aria-pressed',String(i===state.layer));
+          const b=document.createElement("button");b.className="layer";
+          b.addEventListener("click",()=>{
+            if(i<state.unlocked){state.layer=i;newRock();render();save()}
+            else if(i===state.unlocked&&state.coins>=ore.cost){
+              state.coins-=ore.cost;state.unlocked++;state.layer=i;newRock();
+              notify("تم فتح "+ore.name+"!");tone(660,.25);render();save();
+            }
+          });b.dataset.i=i;box.append(b);
         });
       }
-      function buildUpgrades(){
-        const box=$('upgradeList');box.replaceChildren();upRows.length=0;
-        upgrades.forEach(u=>{
-          const b=document.createElement('button');b.className='upgrade';
-          const text=document.createElement('span'),title=document.createElement('b'),desc=document.createElement('small');
-          title.textContent=u.name;text.append(title,desc);
-          const tag=document.createElement('span');tag.className='price';
-          b.append(text,tag);
-          b.addEventListener('click',()=>{
-            const price=cost(u);
-            if(state.coins<price||state.levels[u.id]>=u.max)return;
-            state.coins-=price;state.levels[u.id]++;qa('u',1);tone(520,.12);render();save();
-          });
-          upRows.push({b,desc,tag,u});box.append(b);
-        });
-      }
-      function updateUpgrades(){
-        upRows.forEach(({b,desc,tag,u})=>{
-          const level=state.levels[u.id],price=cost(u);
-          const d=u.desc(state),t=level>=u.max?'الأقصى':compact(price)+' 🪙';
-          if(desc.textContent!==d)desc.textContent=d;
-          if(tag.textContent!==t)tag.textContent=t;
-          b.disabled=level>=u.max||state.coins<price;
-        });
-      }
-      function renderStats(){
-        $('coins').textContent=compact(state.coins);
-        $('dps').textContent=compact(damagePerSecond())+' /ث';
-        $('broken').textContent=compact(state.broken);
-        $('value').textContent=compact(unitValue());
-        $('oreName').textContent=ores[state.layer].name;
-        const root=document.documentElement.style;
-        root.setProperty('--ore',ores[state.layer].color);root.setProperty('--glow',ores[state.layer].color);
-      }
-      function renderHealth(){
-        const max=curMax,pct=Math.max(0,Math.min(100,hp/max*100));$('rock').classList.toggle('boss',boss);paintBlock();
-        $('health').style.width=pct+'%';
-        $('health').parentElement.setAttribute('aria-valuenow',String(Math.round(pct)));
-      }
-      function render(){renderStats();renderHealth();updateLayers();updateUpgrades();refreshTabs()}
-
-      /* ---------- منطق اللعبة ---------- */
-      let lastFx=0;const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-      const ORE_PIX=[null,['#222','#3a3a3a'],['#d8af93','#c49a7c'],['#fcee4b','#e5c22b'],['#e0314b','#ff6b81'],['#5fd6ff','#b8f0ff'],['#a17be0','#7a4fd0'],['#ff6a00','#ffb347']];
-      const STONE=['#8a8a8a','#7d7d7d','#969696','#707070'];
-      const texCache={},crackCache={};let crackList=null,faceKey='';
-      function texURL(i,shade){
-        const key=i+':'+shade;if(texCache[key])return texCache[key];
-        const c=document.createElement('canvas');c.width=c.height=16;const g=c.getContext('2d');
-        let seed=i*977+13;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
-        for(let y=0;y<16;y++)for(let x=0;x<16;x++){g.fillStyle=STONE[Math.floor(rnd()*4)];g.fillRect(x,y,1,1)}
-        const op=ORE_PIX[i];
-        if(op)for(let k=0;k<7;k++){const cx=1+Math.floor(rnd()*13),cy=1+Math.floor(rnd()*13);for(let j=0;j<4;j++){g.fillStyle=op[rnd()<.5?0:1];g.fillRect(cx+Math.floor(rnd()*3)-1+(j>>1),cy+Math.floor(rnd()*3)-1+(j&1),1,1)}}
-        if(shade){g.fillStyle=shade>0?'rgba(0,0,0,'+shade+')':'rgba(255,255,255,'+(-shade)+')';g.fillRect(0,0,16,16)}
-        return texCache[key]=c;
-      }
-      function crackURL(stage){
-        if(!stage)return null;if(crackCache[stage])return crackCache[stage];
-        if(!crackList){
-          let seed=4242;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647,seen=new Set();crackList=[];
-          for(let b=0;b<6;b++){const a=b*1.047+rnd()*.5;for(let r=1;r<=8;r++){const x=Math.max(0,Math.min(15,Math.round(8+Math.cos(a)*r+(rnd()-.5)*1.6))),y=Math.max(0,Math.min(15,Math.round(8+Math.sin(a)*r+(rnd()-.5)*1.6))),k=x*16+y;if(!seen.has(k)){seen.add(k);crackList.push([x,y,r])}}}
-          crackList.sort((p,q)=>p[2]-q[2]);
-        }
-        const c=document.createElement('canvas');c.width=c.height=16;const g=c.getContext('2d');g.fillStyle='rgba(0,0,0,.6)';
-        const n=Math.floor(crackList.length*stage/9);for(let i=0;i<n;i++)g.fillRect(crackList[i][0],crackList[i][1],1,1);
-        return crackCache[stage]=c;
-      }
-      function paintBlock(){
-        const stage=Math.max(0,Math.min(9,Math.floor((1-hp/curMax)*10))),key=state.layer+':'+stage;
-        if(key===faceKey)return;faceKey=key;
-        const cv=$('blockCv'),g=cv.getContext('2d'),S=cv.width,a=S*.45,k=.866*a,ck=crackURL(stage);
-        const T={x:S/2,y:S*.05},u={x:k,y:a/2},v={x:-k,y:a/2},w={x:0,y:a};
-        g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,S,S);g.imageSmoothingEnabled=false;
-        const face=(o,e1,e2,shade)=>{g.setTransform(e1.x/16,e1.y/16,e2.x/16,e2.y/16,o.x,o.y);g.drawImage(texURL(state.layer,shade),0,0);if(ck)g.drawImage(ck,0,0)};
-        face(T,u,v,-.18);                                              /* الوجه العلوي */
-        face({x:T.x+v.x,y:T.y+v.y},u,w,0);                             /* الوجه الأيسر */
-        face({x:T.x+u.x+v.x,y:T.y+u.y+v.y},{x:-v.x,y:-v.y},w,.28);     /* الوجه الأيمن */
-        g.setTransform(1,0,0,1,0,0);
-      }
-      function pixBurst(cx,cy,n,spread,layer){
-        if(reduce||document.hidden)return;
-        const pal=STONE.concat(ORE_PIX[layer]||[]);
-        for(let i=0;i<n;i++){
-          const d=document.createElement('i'),sz=4+Math.floor(Math.random()*3)*2,dx=(Math.random()-.5)*spread*2,up=20+Math.random()*spread*.8,fall=spread*.9+Math.random()*spread;
-          d.style.cssText='position:fixed;z-index:6;pointer-events:none;left:'+(cx-sz/2+(Math.random()-.5)*30)+'px;top:'+(cy-sz/2+(Math.random()-.5)*30)+'px;width:'+sz+'px;height:'+sz+'px;background:'+pal[Math.floor(Math.random()*pal.length)]+';box-shadow:inset -1px -1px #0005';
-          document.body.append(d);
-          d.animate([{transform:'translate(0,0)',opacity:1},{transform:'translate('+dx*.55+'px,'+(-up)+'px)',opacity:1,offset:.35},{transform:'translate('+dx+'px,'+fall+'px)',opacity:0}],{duration:600+Math.random()*400,easing:'ease-in'}).onfinish=()=>d.remove();
-        }
-      }
-      function breakFx(big){
-        const now=performance.now();if(reduce||document.hidden||now-lastFx<120)return;lastFx=now;
-        const rock=$('rock'),r=rock.getBoundingClientRect();
-        pixBurst(r.left+r.width/2,r.top+r.height/2,big?36:22,big?170:110,state.layer);
-        rock.animate([{opacity:0,transform:'scale(.7)'},{opacity:1,transform:'scale(1)'}],{duration:170,easing:'ease-out'});
-      }
-      function newRock(){boss=false;curMax=ores[state.layer].hp;hp=curMax}
-      function breakRock(){
-        let reward=unitValue()*(Math.random()<.04?5:1);
-        if(boss){reward*=25;state.bosses++;notify('حطّمت الزعيم! x25')}
-        state.coins+=reward;state.total+=reward;state.broken++;qa('b',1);qa('e',reward);
-        breakFx(boss);boss=state.broken%50===0;curMax=ores[state.layer].hp*(boss?10:1);hp+=curMax;
-        if(boss)notify('زعيم الصخور ظهر! متانته x10 ومكافأته x25');
-        tone(700,.18,.06);
-      }
-      function mine(amount){
-        hp-=amount;
-        let guard=0;while(hp<=0&&guard++<5000)breakRock();
-        renderHealth();renderStats();updateLayers();updateUpgrades();
-      }
-      function hitRock(e){
-        const now=Date.now();combo=now-lastTap<450?Math.min(10+state.levels.combo*2,combo+1):0;lastTap=now;
-        const mult=Math.min(2+state.levels.combo*.2,1+combo*.1),crit=Math.random()<.05+state.levels.crit*.03;
-        const dmg=strength()*mult*(crit?3:1);
-        if(crit)qa('c',1);
-        mine(dmg);
-        $('combo').textContent=combo>2?'حماس x'+mult.toFixed(1):'';
-        if(e){floatTxt(e.clientX,e.clientY,(crit?'ضربة! ':'')+'-'+compact(dmg),crit);pixBurst(e.clientX,e.clientY,3,40,state.layer)}
-        const rock=$('rock');rock.classList.remove('shake');void rock.offsetWidth;rock.classList.add('shake');
-        tone(crit?420:170+Math.random()*60,.08,.045);
-        if(crit&&navigator.vibrate)navigator.vibrate(18);
-      }
-      $('rock').addEventListener('pointerdown',event=>{event.preventDefault();hitRock(event)});
-      $('rock').addEventListener('click',event=>{if(event.detail===0)hitRock()}); /* لوحة المفاتيح فقط */
-
-      $('sound').addEventListener('click',()=>{
-        soundOn=!soundOn;try{localStorage.setItem('mining-sound',soundOn?'1':'0')}catch(_e){}
-        paintSound();if(soundOn)startMusic();if(mus)mus.master.gain.value=musicGain();tone(520,.12,.06);notify(soundOn?'تم تشغيل الصوت':'تم إيقاف الصوت');
+      [...box.children].forEach((b,i)=>{
+        const open=i<state.unlocked, ore=ores[i];
+        b.className="layer"+(i===state.layer?" active":"");
+        b.textContent=(open?"":"🔒 ")+ore.name+(open?"":" · "+compact(ore.cost));
+        b.disabled=!open&&(i!==state.unlocked||state.coins<ore.cost);
+        b.setAttribute("aria-pressed",String(i===state.layer));
       });
-      $('settings').addEventListener('click',()=>{paintSet();$('modal').hidden=false;$('close').focus()});
-      function closeModal(){$('modal').hidden=true;pArm=false}
-      $('close').addEventListener('click',closeModal);
-      $('modal').addEventListener('click',event=>{if(event.target===$('modal'))closeModal()});
-      document.addEventListener('keydown',event=>{if(event.key==='Escape')document.querySelectorAll('.modal').forEach(m=>{if(!m.hidden){if(m.id==='modal')closeModal();else m.hidden=true}})});
-      
-      /* ---------- الأرباح أثناء الغياب ---------- */
-      function offlineGain(sec){
-        sec=Math.min(Math.max(0,sec),(8+state.levels.away)*3600);
-        const dps=damagePerSecond();
-        return Math.floor(sec*(dps/ores[state.layer].hp*unitValue()+state.levels.cart*2*(1+Math.min(9,state.levels.double))*(1+state.stars*.1))*(.5+state.levels.away*.05));
-      }
-      const offline=offlineGain((Date.now()-(Number(state.last)||Date.now()))/1000);
-      if(offline>0){state.coins+=offline;state.total+=offline;setTimeout(()=>notify('مرحبًا بعودتك! كسبت '+compact(offline)+' عملة أثناء غيابك'),500)}
+    }
 
-      /* ---------- التشغيل ---------- */
-      ensureQ();buildLayers();buildUpgrades();buildChips();paintSound();render();
-      $('mvol').value=Math.round(mvol*100);$('mvol').addEventListener('input',e=>{setMusicVol(e.target.value/100);startMusic()});
-      document.addEventListener('pointerdown',startMusic);
-      let lastT=Date.now();
-      setInterval(()=>{
-        const now=Date.now(),dt=Math.max(0,(now-lastT)/1000);lastT=now;
-        if(dt>2){ /* الصفحة كانت متجمدة أو بالخلفية: نحسبها كغياب */
-          const g=offlineGain(dt);
-          if(g>0){state.coins+=g;state.total+=g;qa('e',g);render();if(dt>30)notify('كسبت '+compact(g)+' عملة أثناء غيابك');save()}
-          return;
-        }
-        const dps=damagePerSecond();if(dps>0)mine(dps*dt);
-        const c=state.levels.cart;if(c){const g=c*2*dt*(1+Math.min(9,state.levels.double))*(1+state.stars*.1);state.coins+=g;state.total+=g;qa('e',g);renderStats();updateLayers();updateUpgrades()}
-      },100);
-      setInterval(save,3000);setInterval(checkAch,2000);
-      setInterval(()=>{if(combo&&Date.now()-lastTap>900){combo=0;$('combo').textContent=''}},300);
-      function paintQuests(){
-        ensureQ();const box=$('qList');box.replaceChildren();qRows=[];
-        QS.forEach((q,i)=>{
-          const row=document.createElement('div'),t=document.createElement('span'),b=document.createElement('button'),bar=document.createElement('div'),f=document.createElement('i');
-          row.className='q';bar.className='bar';bar.append(f);row.append(t,b,bar);
-          b.addEventListener('click',()=>{ensureQ();if(state.q.p[q.k]<q.t||state.q.done.includes(i))return;const r=base()*q.m;state.coins+=r;state.total+=r;state.q.done.push(i);notify('استلمت '+compact(r)+' عملة');tone(760,.2,.06);render();updQuests();save()});
-          qRows.push({q,i,row,t,b,f});box.append(row);
+    const upgradeRows=[];
+    function buildUpgrades(){
+      const box=$("upgradeList");box.replaceChildren();upgradeRows.length=0;
+      upgrades.forEach(u=>{
+        const b=document.createElement("button");b.className="upgrade";
+        const left=document.createElement("span"), title=document.createElement("b"), desc=document.createElement("small");
+        title.textContent=u.name;desc.textContent=u.desc(state);left.append(title,desc);
+        const price=document.createElement("span");price.className="price";
+        b.append(left,price);box.append(b);
+        b.addEventListener("click",()=>{
+          const p=cost(u);
+          if(state.coins<p||state.levels[u.id]>=u.max)return;
+          state.coins-=p;state.levels[u.id]++;qa("upgrades",1);tone(520,.11);render();save();
         });
-        updQuests();
-      }
-      function updQuests(){
-        if(!qRows.length)return;ensureQ();
-        qRows.forEach(({q,i,row,t,b,f})=>{
-          const p=Math.min(state.q.p[q.k],q.t),done=state.q.done.includes(i),tx=q.n+' ('+compact(p)+'/'+compact(q.t)+')',bt=done?'تم ✔':'+'+compact(base()*q.m);
-          if(t.textContent!==tx)t.textContent=tx;if(b.textContent!==bt)b.textContent=bt;
-          b.disabled=done||p<q.t;row.className='q'+(done?' ok':'');f.style.width=(p/q.t*100)+'%';
-        });
-      }
-      function paintAch(){
-        const box=$('achList');box.replaceChildren();const h=document.createElement('h3');h.textContent='رتبتك: '+rankName()+' · الإنجازات '+state.ach.length+'/'+ACH.length;box.append(h);
-        ACH.forEach((a,i)=>{const d=state.ach.includes(i),row=document.createElement('div'),t=document.createElement('span'),r=document.createElement('span');row.className='q'+(d?' ok':'');t.textContent=(d?'✔ ':'')+a.n;r.textContent=d?'تم':'+'+compact(base()*a.m);row.append(t,r);box.append(row)});
-      }
-      function refreshTabs(){
-        ensureQ();const ds=dailyState();
-        const n=QS.filter((q,i)=>state.q.p[q.k]>=q.t&&!state.q.done.includes(i)).length,bq=n?String(n):'',bd=ds.claimed?'':'!';
-        if($('bQ').textContent!==bq)$('bQ').textContent=bq;if($('bD').textContent!==bd)$('bD').textContent=bd;
-        const st=ds.claimed?state.daily.streak:(state.daily.last===yesterdayKey()?state.daily.streak:0),tx='السلسلة الحالية: '+st+' يوم · كل يوم متتالي يعطيك مكافأة أكبر';
-        if($('dStreak').textContent!==tx)$('dStreak').textContent=tx;
-      }
-      function showTab(name){
-        curTab=name;
-        document.querySelectorAll('#tabs .tab').forEach(b=>b.classList.toggle('on',b.dataset.tab===name));
-        ['up','quests','daily','ach'].forEach(k=>{$('pane_'+k).hidden=k!==name});
-        if(name==='quests')paintQuests();if(name==='daily')paintDaily();if(name==='ach')paintAch();
-        document.querySelector('.upgrades').scrollIntoView({behavior:'smooth',block:'nearest'});
-      }
-      document.querySelectorAll('#tabs .tab').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
-      function applyCat(){upRows.forEach(({b,u})=>{b.style.display=(cat==='all'||CAT[u.id]===cat)?'':'none'})}
-      function buildChips(){const box=$('chips');box.replaceChildren();CATS.forEach(([k,n])=>{const b=document.createElement('button');b.className='tab'+(k===cat?' on':'');b.textContent=n;b.addEventListener('click',()=>{cat=k;applyCat();buildChips()});box.append(b)})}
-      setInterval(()=>{refreshTabs();if(curTab==='quests')updQuests();if(curTab==='ach')paintAch()},700);
-      let listUpd=[];
-      const mk=(t,btnFn)=>{const row=document.createElement('div');row.className='q';const x=document.createElement('span');x.textContent=t;row.append(x);if(btnFn){const b=document.createElement('button');row.append(b);return{row,x,b}}return{row,x}};
-      function openList(kind){
-        const box=$('lBody');box.replaceChildren();listUpd=[];
-        $('lTitle').textContent={up:'🛠 قائمة التطويرات',ly:'⛏ قائمة الطبقات',ac:'🏆 قائمة الإنجازات',st:'📊 الإحصائيات',hp:'❓ طريقة اللعب'}[kind];
-        if(kind==='up')upgrades.forEach(u=>{
-          const r=mk('',1),upd=()=>{const lv=state.levels[u.id],mx=lv>=u.max,pr=cost(u);r.x.textContent=u.name+' · مستوى '+lv+'/'+u.max+' — '+u.desc(state);r.b.textContent=mx?'الأقصى':compact(pr)+' 🪙';r.b.disabled=mx||state.coins<pr};
-          r.b.addEventListener('click',()=>{const pr=cost(u);if(state.coins<pr||state.levels[u.id]>=u.max)return;state.coins-=pr;state.levels[u.id]++;qa('u',1);tone(520,.12);render();save();listUpd.forEach(f=>f())});
-          upd();listUpd.push(upd);box.append(r.row);
-        });
-        if(kind==='ly')ores.forEach((o,i)=>{
-          const r=mk('',1),upd=()=>{const open=i<state.unlocked;r.x.textContent=(open?'':'🔒 ')+o.name+' · قيمة القطعة '+compact(o.value)+' · المتانة '+compact(o.hp);r.b.textContent=i===state.layer?'الحالية ✔':open?'اختيار':compact(o.cost)+' 🪙';r.b.disabled=i===state.layer||(!open&&(i>state.unlocked||state.coins<o.cost))};
-          r.b.addEventListener('click',()=>{
-            if(i<state.unlocked){state.layer=i;newRock()}
-            else if(i===state.unlocked&&state.coins>=o.cost){state.coins-=o.cost;state.unlocked++;state.layer=i;newRock();notify('تم فتح طبقة '+o.name+'!');tone(660,.25,.07)}
-            render();save();listUpd.forEach(f=>f());
-          });
-          upd();listUpd.push(upd);box.append(r.row);
-        });
-        if(kind==='ac')ACH.forEach((a,i)=>{const d=state.ach.includes(i),r=mk((d?'✔ ':'')+a.n);r.row.className='q'+(d?' ok':'');const y=document.createElement('span');y.textContent=d?'تم':'+'+compact(base()*a.m);r.row.append(y);box.append(r.row)});
-        if(kind==='st')[['العملات',compact(state.coins)],['إجمالي الأرباح',compact(state.total)],['صخور محطّمة',compact(state.broken)],['زعماء محطّمون',state.bosses],['النجوم',state.stars+' (+'+state.stars*10+'%)'],['الرتبة',rankName()],['قوة الضربة',compact(strength())],['ضرر تلقائي بالثانية',compact(damagePerSecond())],['دخل العربة بالثانية',compact(state.levels.cart*2)],['قيمة القطعة',compact(unitValue())],['فرصة الضربة الحرجة',(5+state.levels.crit*3)+'%'],['سقف الحماس','x'+(2+state.levels.combo*.2).toFixed(1)],['أرباح الغياب',(50+state.levels.away*5)+'% حتى '+(8+state.levels.away)+' ساعات'],['الطبقات المفتوحة',state.unlocked+'/'+ores.length],['الإنجازات',state.ach.length+'/'+ACH.length]].forEach(([k,v])=>{const r=mk(k),y=document.createElement('span');y.textContent=v;r.row.append(y);box.append(r.row)});
-        if(kind==='hp')['اضغط على الصخرة لتكسرها وتكسب عملات.','التطويرات تزيد قوتك وأرباحك، والعمال والحفّار والعربة يشتغلون لك تلقائيًا.','الضغط السريع المتواصل يبني حماسًا يزيد الضرر.','كل 50 صخرة يظهر زعيم متانته x10 ومكافأته x25.','المس الجوهرة 💎 لما تظهر: عملات أو أرباح x2.','هدية يومية ومهام تتجدد كل يوم.','إعادة الحفر من الإعدادات تعطيك نجوم دائمة (+10% لكل نجمة).','تكسب أرباحًا وأنت غايب (8 ساعات أو أكثر بتطوير عمال الليل).'].forEach(t=>box.append(mk(t).row));
-        $('menuModal').hidden=true;$('listModal').hidden=false;
-      }
-      const MENU=[['🛠','قائمة التطويرات',()=>openList('up')],['⛏','قائمة الطبقات',()=>openList('ly')],['📋','مهام اليوم',()=>showTab('quests')],['🏆','الإنجازات',()=>openList('ac')],['🎁','الهدية اليومية',()=>showTab('daily')],['📊','الإحصائيات',()=>openList('st')],['⚙️','الإعدادات',()=>{paintSet();$('modal').hidden=false}],['❓','طريقة اللعب',()=>openList('hp')]];
-      MENU.forEach(([ic,name,fn])=>{const b=document.createElement('button');b.className='mi';const a=document.createElement('span'),n=document.createElement('span');a.textContent=ic;n.textContent=name;b.append(a,n);b.addEventListener('click',()=>{$('menuModal').hidden=true;fn()});$('mList').append(b)});
-      $('menuBtn').addEventListener('click',()=>{$('menuModal').hidden=false});
-      $('lBack').addEventListener('click',()=>{$('listModal').hidden=true;$('menuModal').hidden=false});
-      setInterval(()=>{if(!$('listModal').hidden)listUpd.forEach(f=>f())},500);
-      document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>{b.closest('.modal').hidden=true}));
-      document.querySelectorAll('.modal').forEach(m=>m.addEventListener('click',e=>{if(e.target===m&&m.id!=='modal')m.hidden=true}));
-      $('dClaim').addEventListener('click',()=>{const st=dailyState();if(st.claimed)return;const cont=state.daily.last===yesterdayKey(),r=base()*DAYS[st.day];state.coins+=r;state.total+=r;state.daily.streak=cont?state.daily.streak+1:1;state.daily.last=dayKey();notify('هدية اليوم: '+compact(r)+' عملة');tone(900,.3,.07);render();paintDaily();save()});
-      $('prestige').addEventListener('click',()=>{
-        const g=starGain();if(g<1)return;
-        if(!pArm){pArm=true;$('prestige').textContent='اضغط مرة ثانية: تتصفّر العملات والتطويرات';setTimeout(()=>{pArm=false;paintSet()},3500);return}
-        pArm=false;const keep={stars:state.stars+g,total:state.total,broken:state.broken,bosses:state.bosses,ach:state.ach,daily:state.daily,q:state.q};
-        state={...initial(),...keep};newRock();save();render();closeModal();notify('نجوم جديدة: +'+g);
+        upgradeRows.push({b,u,left:desc,price});
       });
-      setInterval(()=>{
-        if(document.hidden||document.querySelector('.gem')||Math.random()>.15+state.levels.gems*.08)return;
-        const g=document.createElement('button');g.className='gem';g.textContent='💎';g.setAttribute('aria-label','جوهرة');
-        g.style.left=(8+Math.random()*78)+'%';g.style.top=(16+Math.random()*50)+'%';
-        g.addEventListener('click',()=>{qa('g',1);if(Math.random()<.4){buff=Date.now()+20000;notify('أرباح x2 لمدة 20 ثانية!')}else{const r=Math.max(50,Math.floor(base()*1.5));state.coins+=r;state.total+=r;notify('جوهرة! +'+compact(r)+' عملة')}tone(980,.25,.07);g.remove();render();save()});
-        document.body.append(g);setTimeout(()=>g.remove(),5000+state.levels.gems*1000);
-      },5000);
-      if(!dailyState().claimed)setTimeout(()=>notify('🎁 هديتك اليومية جاهزة! افتح تبويب السلسلة اليومية'),1200);
-      document.addEventListener('visibilitychange',()=>{if(document.hidden)save();if(ac)document.hidden?ac.suspend():ac.resume()});
-      window.addEventListener('pagehide',save);
-    })();
+    }
+    function renderUpgrades(){
+      upgradeRows.forEach(r=>{
+        r.left.textContent=r.u.desc(state);
+        const level=state.levels[r.u.id], p=cost(r.u), max=level>=r.u.max;
+        r.price.textContent=max?"MAX":compact(p)+" 🪙";
+        r.b.disabled=max||state.coins<p;r.b.style.display=currentFilter==="all"||r.u.cat===currentFilter?"":"none";
+      });
+    }
+    function buildFilters(){
+      const box=$("filters"), filters=[["all","الكل"],["power","الضرب"],["auto","الأتمتة"],["wealth","الثروة"]];
+      box.replaceChildren();
+      filters.forEach(([key,name])=>{
+        const b=document.createElement("button");b.className="tab"+(key===currentFilter?" active":"");b.textContent=name;
+        b.addEventListener("click",()=>{currentFilter=key;buildFilters();renderUpgrades()});box.append(b);
+      });
+    }
+
+    const dayKey=()=>new Date().toDateString();
+    const yesterdayKey=()=>{const d=new Date();d.setDate(d.getDate()-1);return d.toDateString()};
+    const baseReward=()=>Math.max(150,Math.floor(Math.sqrt(state.total+1)*30));
+    const quests=[
+      {id:"rocks", name:"حطّم 80 صخرة", goal:80, key:"rocks", reward:2},
+      {id:"coins", name:"اكسب 5K عملة", goal:5000, key:"coins", reward:3},
+      {id:"gems", name:"اجمع 5 جواهر", goal:5, key:"gems", reward:4},
+      {id:"crit", name:"نفّذ 20 ضربة حرجة", goal:20, key:"crit", reward:4},
+      {id:"upgrades", name:"اشترِ 8 تطويرات", goal:8, key:"upgrades", reward:3}
+    ];
+    function ensureQuests(){
+      if(!state.quests||state.quests.day!==dayKey())state.quests={day:dayKey(),progress:{rocks:0,coins:0,gems:0,crit:0,upgrades:0},claimed:[]};
+    }
+    function qa(key,amount=1){ensureQuests();if(state.quests.progress[key]!==undefined)state.quests.progress[key]+=amount}
+    function renderQuests(){
+      ensureQuests();const box=$("questList");box.replaceChildren();
+      let count=0;
+      quests.forEach((q,i)=>{
+        const p=Math.min(q.goal,state.quests.progress[q.key]||0), done=state.quests.claimed.includes(i), ready=p>=q.goal&&!done;
+        if(ready)count++;
+        const row=document.createElement("div");row.className="row"+(done?" done":"");
+        const label=document.createElement("span");label.textContent=q.name+" ("+compact(p)+"/"+compact(q.goal)+")";
+        const btn=document.createElement("button");btn.className="claim";btn.style.padding="6px 10px";btn.textContent=done?"تم":compact(baseReward()*q.reward);
+        btn.disabled=!ready;
+        btn.addEventListener("click",()=>{
+          if(!ready)return;const reward=baseReward()*q.reward;state.coins+=reward;state.total+=reward;state.quests.claimed.push(i);
+          notify("مكافأة المهمة +"+compact(reward));tone(760,.22);render();save();
+        });
+        const progress=document.createElement("div");progress.className="progress";const bar=document.createElement("i");bar.style.width=(p/q.goal*100)+"%";progress.append(bar);
+        row.append(label,btn,progress);box.append(row);
+      });
+      $("questBadge").textContent=count?String(count):"";
+    }
+
+    const achievementDefs=[
+      ["حطّم 100 صخرة",()=>state.broken>=100,3],
+      ["حطّم 10000 صخرة",()=>state.broken>=10000,30],
+      ["افتح كل الطبقات",()=>state.unlocked>=ores.length,100],
+      ["عامل بمستوى 25",()=>state.levels.worker>=25,20],
+      ["اجمع مليون عملة",()=>state.total>=1e6,50],
+      ["احصل على نجمة",()=>state.stars>=1,25],
+      ["حطّم زعيمًا",()=>state.bosses>=1,15],
+      ["طوّر كل الأنظمة",()=>upgrades.every(u=>state.levels[u.id]>=1),40]
+    ];
+    function checkAchievements(){
+      achievementDefs.forEach((a,i)=>{
+        if(!state.achievements.includes(i)&&a[1]){
+          state.achievements.push(i);const reward=baseReward()*a[2];state.coins+=reward;state.total+=reward;
+          notify("إنجاز: "+a[0]+" +"+compact(reward));tone(880,.3);
+        }
+      });
+    }
+    function renderAchievements(){
+      checkAchievements();const box=$("achievementList");box.replaceChildren();
+      const head=document.createElement("div");head.className="row";head.innerHTML="<b>الإنجازات المكتملة</b><b>"+state.achievements.length+"/"+achievementDefs.length+"</b>";box.append(head);
+      achievementDefs.forEach((a,i)=>{
+        const done=state.achievements.includes(i), row=document.createElement("div");row.className="row"+(done?" done":"");
+        row.innerHTML="<span>"+(done?"✔ ":"")+a[0]+"</span><span>"+(done?"تم":"+"+compact(baseReward()*a[2]))+"</span>";box.append(row);
+      });
+    }
+
+    const dailyRewards=[500,1200,2400,5000,9000,16000,30000];
+    function dailyStatus(){
+      if(state.daily.last===dayKey())return {claimed:true,day:(state.daily.streak-1)%7};
+      return {claimed:false,day:state.daily.last===yesterdayKey()?state.daily.streak%7:0};
+    }
+    function renderDaily(){
+      const ds=dailyStatus(),grid=$("dailyGrid");grid.replaceChildren();
+      dailyRewards.forEach((mult,i)=>{
+        const c=document.createElement("div");c.className="day"+(i<(ds.claimed?ds.day+1:ds.day)?" done":"")+(i===ds.day&&!ds.claimed?" today":"");
+        c.textContent="يوم "+(i+1);const b=document.createElement("b");b.textContent=compact(baseReward()*mult/100);c.append(b);grid.append(c);
+      });
+      $("dailyClaim").disabled=ds.claimed;$("dailyClaim").textContent=ds.claimed?"استلمت هدية اليوم":"استلم هدية اليوم";
+      $("dailyStatus").textContent="السلسلة الحالية: "+state.daily.streak+" يوم";
+      $("dailyBadge").textContent=ds.claimed?"":"!";
+    }
+
+    function render(){
+      renderStats();renderHealth();renderLayers();renderUpgrades();renderQuests();renderDaily();
+      if(currentTab==="achievements")renderAchievements();
+    }
+
+    function particles(x,y,count=16){
+      if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+      for(let i=0;i<count;i++){
+        const p=document.createElement("i");p.className="particle";
+        p.style.left=x+"px";p.style.top=y+"px";
+        p.style.background=["#8795a5","#ffc95c","#70d9ff","#f18cff"][i%4];
+        document.body.append(p);
+        p.animate([{transform:"translate(0,0)",opacity:1},{transform:`translate(${(Math.random()-.5)*150}px,${Math.random()*120-20}px) rotate(${Math.random()*180}deg)`,opacity:0}],{duration:550+Math.random()*400,easing:"cubic-bezier(.2,.7,.2,1)"}).onfinish=()=>p.remove();
+      }
+    }
+    function floatText(x,y,text,crit=false){
+      const f=document.createElement("div");f.className="float"+(crit?" crit":"");f.textContent=text;
+      f.style.left=x+"px";f.style.top=y+"px";document.body.append(f);setTimeout(()=>f.remove(),800);
+    }
+    function newRock(){boss=false;maxHp=ores[state.layer].hp*(boss?10:1);hp=maxHp}
+    function breakRock(){
+      let reward=unitValue()*permanent();
+      if(boss){reward*=25;state.bosses++;notify("زعيم محطّم · مكافأة x25")}
+      state.coins+=reward;state.total+=reward;state.broken++;qa("rocks",1);qa("coins",reward);
+      boss=state.broken%50===0;maxHp=ores[state.layer].hp*(boss?10:1);hp=maxHp;
+      if(boss)notify("ظهر زعيم الصخور!");
+      tone(boss?820:600,.15);
+    }
+    function mine(amount){
+      hp-=amount;
+      let guard=0;while(hp<=0&&guard++<5000)breakRock();
+      renderHealth();renderStats();
+    }
+    function hitRock(event){
+      const now=Date.now();
+      combo=now-lastHit<480?Math.min(12+state.levels.combo*2,combo+1):0;lastHit=now;
+      const crit=Math.random()<.05+state.levels.crit*.04;
+      const mult=crit?3:Math.min(2+state.levels.combo*.25,1+combo*.12);
+      const damage=strength()*mult;
+      if(crit)qa("crit",1);
+      mine(damage);
+      $("combo").textContent=combo>2?"حماس x"+mult.toFixed(1):"";
+      if(event){
+        floatText(event.clientX-12,event.clientY-18,(crit?"ضربة حرجة ":"")+"-"+compact(damage),crit);particles(event.clientX,event.clientY,crit?12:5);
+      }
+      const rock=$("rock");rock.classList.remove("shake");void rock.offsetWidth;rock.classList.add("shake");
+      tone(crit?980:280,.07);if(crit&&navigator.vibrate)navigator.vibrate(18);
+    }
+    $("rock").addEventListener("pointerdown",e=>{e.preventDefault();hitRock(e)});
+    $("rock").addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" ")hitRock()});
+
+    document.querySelectorAll("#tabs .tab").forEach(b=>{
+      b.addEventListener("click",()=>{
+        currentTab=b.dataset.pane;
+        document.querySelectorAll("#tabs .tab").forEach(x=>x.classList.toggle("active",x===b));
+        document.querySelectorAll(".pane").forEach(p=>p.classList.remove("active"));
+        $("pane-"+currentTab).classList.add("active");
+        if(currentTab==="achievements")renderAchievements();
+      });
+    });
+
+    $("soundBtn").addEventListener("click",()=>{
+      soundOn=!soundOn;try{localStorage.setItem("mining-sound-v3",soundOn?"1":"0")}catch(_){}
+      $("soundBtn").textContent=soundOn?"🔊":"🔇";tone(520,.12);notify(soundOn?"الصوت يعمل":"الصوت مغلق");
+    });
+    $("volume").value=Math.round(volume*100);
+    $("volume").addEventListener("input",e=>{
+      volume=e.target.value/100;try{localStorage.setItem("mining-volume-v3",String(volume))}catch(_){}
+    });
+    $("settingsBtn").addEventListener("click",()=>{
+      $("settingsStats").textContent=`النجوم: ${state.stars} (+${state.stars*10}%) · الصخور: ${compact(state.broken)} · الأرباح الكلية: ${compact(state.total)}`;
+      const g=starGain();$("prestigeBtn").textContent=g>0?`إعادة الحفر: احصل على ${g} نجمة`:"تحتاج أرباحًا أكثر لإعادة الحفر";
+      $("prestigeBtn").disabled=g<1;$("settingsModal").classList.remove("hidden");
+    });
+    $("menuBtn").addEventListener("click",()=>{$("menuModal").classList.remove("hidden")});
+    document.querySelectorAll("[data-close]").forEach(b=>b.addEventListener("click",()=>b.closest(".modal").classList.add("hidden")));
+    document.querySelectorAll(".modal").forEach(m=>m.addEventListener("click",e=>{if(e.target===m)m.classList.add("hidden")}));
+
+    let prestigeArm=false;
+    $("prestigeBtn").addEventListener("click",()=>{
+      const g=starGain();if(g<1)return;
+      if(!prestigeArm){
+        prestigeArm=true;$("prestigeBtn").textContent="اضغط مرة ثانية للتأكيد";
+        setTimeout(()=>{prestigeArm=false;$("settingsBtn").click()},3500);return;
+      }
+      prestigeArm=false;const keep={stars:state.stars+g,total:state.total,broken:state.broken,bosses:state.bosses,achievements:state.achievements,daily:state.daily,quests:state.quests};
+      state={...initial(),...keep};newRock();save();render();$("settingsModal").classList.add("hidden");notify("حصلت على "+g+" نجمة!");
+    });
+
+    $("dailyClaim").addEventListener("click",()=>{
+      const ds=dailyStatus();if(ds.claimed)return;
+      const continues=state.daily.last===yesterdayKey();
+      state.daily.streak=continues?state.daily.streak+1:1;state.daily.last=dayKey();
+      const reward=baseReward()*dailyRewards[ds.day]/100;
+      state.coins+=reward;state.total+=reward;notify("هدية اليوم +"+compact(reward));tone(900,.28);render();save();
+    });
+
+    function offlineGain(seconds){
+      seconds=Math.min(Math.max(0,seconds),(8+state.levels.offline)*3600);
+      const mining=dps()/Math.max(1,ores[state.layer].hp)*unitValue()*permanent();
+      const cart=state.levels.cart*5*(1+state.levels.double);
+      return Math.floor(seconds*(mining+cart)*(.6+state.levels.offline*.08));
+    }
+    const offline=offlineGain((Date.now()-Number(state.last||Date.now()))/1000);
+    if(offline>0){state.coins+=offline;state.total+=offline;setTimeout(()=>notify("مرحبًا بعودتك! +" + compact(offline) + " عملة"),700)}
+
+    function buildMenu(){
+      const menu=[
+        ["📊","الإحصائيات",()=>{$("settingsBtn").click()}],
+        ["🛠","التطويرات",()=>document.querySelector('[data-pane="upgrades"]').click()],
+        ["📋","المهام",()=>document.querySelector('[data-pane="quests"]').click()],
+        ["🎁","الهدية اليومية",()=>document.querySelector('[data-pane="daily"]').click()],
+        ["🏆","الإنجازات",()=>document.querySelector('[data-pane="achievements"]').click()],
+        ["❓","طريقة اللعب","اضغط الصخرة، طور معداتك، افتح جميع الطبقات، وحطّم الزعماء كل 50 صخرة."]
+      ];
+      $("menuItems").replaceChildren();
+      menu.forEach(([icon,title,action])=>{
+        const b=document.createElement("button");b.className="menu-item";
+        b.innerHTML="<span>"+icon+"</span><b>"+title+"</b>";
+        b.addEventListener("click",()=>{
+          if(typeof action==="string"){notify(action)}
+          else action();
+          $("menuModal").classList.add("hidden");
+        });$("menuItems").append(b);
+      });
+    }
+
+    function gemSpawn(){
+      if(document.hidden||document.querySelector(".gem")||Math.random()<.72)return;
+      const gem=document.createElement("button");gem.className="gem";gem.textContent="💎";gem.setAttribute("aria-label","جوهرة");
+      gem.style.left=(10+Math.random()*75)+"%";gem.style.top=(18+Math.random()*55)+"%";
+      gem.addEventListener("click",()=>{
+        qa("gems",1);
+        if(Math.random()<.45){buffUntil=Date.now()+25000;notify("أرباح مضاعفة لمدة 25 ثانية")}
+        else{const reward=Math.max(100,baseReward()*2);state.coins+=reward;state.total+=reward;notify("جوهرة! +" + compact(reward))}
+        tone(980,.25);gem.remove();render();save();
+      });
+      document.body.append(gem);setTimeout(()=>gem.remove(),7000+state.levels.gems*1200);
+    }
+
+    $("soundBtn").textContent=soundOn?"🔊":"🔇";
+    ensureQuests();buildUpgrades();buildFilters();buildMenu();newRock();render();
+    setInterval(()=>{
+      const now=Date.now();
+      if(dps()>0)mine(dps()/10);
+      const cartGain=state.levels.cart*5/10*(1+state.levels.double)*(1+state.stars*.1);
+      if(cartGain){state.coins+=cartGain;state.total+=cartGain;renderStats();qa("coins",cartGain)}
+      if(combo&&now-lastHit>900){combo=0;$("combo").textContent=""}
+      gemSpawn();
+    },100);
+    setInterval(()=>{checkAchievements();render()},700);
+    setInterval(save,3000);
+    document.addEventListener("visibilitychange",()=>{if(document.hidden)save()});
+    window.addEventListener("pagehide",save);
+    document.addEventListener("pointerdown",()=>{if(soundOn&&audio?.state==="suspended")audio.resume()},{once:true});
+  })();
   </script>
 </body>
 </html>
