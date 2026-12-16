@@ -271,6 +271,7 @@
       <h2>الإعدادات</h2>
       <p id="settingsStats"></p>
       <label style="display:flex;align-items:center;gap:10px;margin:12px 0">مستوى الصوت <input id="volume" type="range" min="0" max="100" style="flex:1"></label>
+      <label style="display:flex;align-items:center;gap:10px;margin:12px 0">التقاط الألماس تلقائيًا <input id="autoGem" type="checkbox" checked></label>
       <button class="claim" id="prestigeBtn" style="margin-bottom:8px">إعادة الحفر</button>
       <button class="claim close" data-close>إغلاق</button>
     </div>
@@ -316,7 +317,7 @@
     const initial = () => ({
       coins:0, total:0, broken:0, bosses:0, stars:0, layer:0, unlocked:1,
       levels:{pick:0,worker:0,fortune:0,drill:0,crit:0,cart:0,gems:0,combo:0,offline:0,double:0},
-      achievements:[], daily:{streak:0,last:""}, quests:null, last:Date.now()
+      achievements:[], daily:{streak:0,last:""}, quests:null, autoGem:true, last:Date.now()
     });
     let state = initial();
     try {
@@ -332,6 +333,7 @@
     state.layer=Math.max(0,Math.min(ores.length-1,Number(state.layer)||0));
     state.unlocked=Math.max(state.layer+1,Math.min(ores.length,Number(state.unlocked)||1));
     if(!Array.isArray(state.achievements))state.achievements=[];
+    if(typeof state.autoGem!=="boolean")state.autoGem=true;
 
     let hp=ores[state.layer].hp, maxHp=hp, boss=false, combo=0, lastHit=0, buffUntil=0;
     let soundOn=true, volume=.25, audio=null, toastTimer;
@@ -611,6 +613,10 @@
     $("volume").addEventListener("input",e=>{
       volume=e.target.value/100;try{localStorage.setItem("mining-volume-v3",String(volume))}catch(_){}
     });
+    $("autoGem").checked=state.autoGem;
+    $("autoGem").addEventListener("change",e=>{
+      state.autoGem=e.target.checked;save();notify(state.autoGem?"التقاط الألماس التلقائي مشغّل":"التقاط الألماس التلقائي متوقف");
+    });
     $("settingsBtn").addEventListener("click",()=>{
       $("settingsStats").textContent=`النجوم: ${state.stars} (+${state.stars*10}%) · الصخور: ${compact(state.broken)} · الأرباح الكلية: ${compact(state.total)}`;
       const g=starGain();$("prestigeBtn").textContent=g>0?`إعادة الحفر: احصل على ${g} نجمة`:"تحتاج أرباحًا أكثر لإعادة الحفر";
@@ -673,13 +679,17 @@
       if(document.hidden||document.querySelector(".gem")||Math.random()<.72)return;
       const gem=document.createElement("button");gem.className="gem";gem.textContent="💎";gem.setAttribute("aria-label","جوهرة");
       gem.style.left=(10+Math.random()*75)+"%";gem.style.top=(18+Math.random()*55)+"%";
-      gem.addEventListener("click",()=>{
+      const collect=()=>{
+        if(!gem.isConnected)return;
         qa("gems",1);
         if(Math.random()<.45){buffUntil=Date.now()+25000;notify("أرباح مضاعفة لمدة 25 ثانية")}
         else{const reward=Math.max(100,baseReward()*2);state.coins+=reward;state.total+=reward;notify("جوهرة! +" + compact(reward))}
         tone(980,.25);gem.remove();render();save();
-      });
-      document.body.append(gem);setTimeout(()=>gem.remove(),7000+state.levels.gems*1200);
+      };
+      gem.addEventListener("click",collect);
+      document.body.append(gem);
+      if(state.autoGem)setTimeout(()=>collect(),450+state.levels.gems*80);
+      setTimeout(()=>gem.remove(),7000+state.levels.gems*1200);
     }
 
     $("soundBtn").textContent=soundOn?"🔊":"🔇";
