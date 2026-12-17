@@ -22,7 +22,11 @@
 .modal{position:fixed;inset:0;background:#000a;display:grid;place-items:center;z-index:20;padding:14px}.modal[hidden]{display:none}.dialog{width:min(440px,100%);max-height:85vh;overflow:auto;background:#101f32;border:1px solid #45617f;border-radius:18px;padding:17px;box-shadow:0 20px 60px #0009}.dialog h2{margin:0 0 8px;color:#ffd166}.dialog p{color:#b6c8db;font-size:13px;line-height:1.6}.dialog button{width:100%;margin:5px 0;padding:11px;border:1px solid #ffffff20;border-radius:10px;background:#203751;color:#fff;font-weight:750}.dialog button.primary{background:#ffd166;color:#241a0a}.dialog .row{display:flex;gap:8px}.dialog .row button{flex:1}.bar{height:7px;background:#07111e;border-radius:8px;overflow:hidden;margin:7px 0}.bar i{display:block;height:100%;background:#70e0a4;width:0}
 #cross{position:fixed;left:50%;top:50%;width:5px;height:5px;border-radius:50%;background:#fff9;box-shadow:0 0 0 2px #0005;z-index:1;pointer-events:none}
 #loading{position:fixed;inset:0;display:grid;place-items:center;background:#07111e;z-index:50;text-align:center;padding:20px}#loading b{font-size:24px;color:#ffd166}#loading small{display:block;color:#a9bbd0;margin-top:8px}
+#stick{width:128px;height:128px;border-radius:50%;background:#0b1726b8;border:2px solid #ffffff55;box-shadow:0 6px 24px #0008;pointer-events:auto;position:relative;touch-action:none;backdrop-filter:blur(8px)}
+#nub{position:absolute;width:52px;height:52px;border-radius:50%;left:36px;top:36px;background:linear-gradient(145deg,#ffe39a,#c98a28);border:2px solid #fff9;box-shadow:0 4px 12px #0008;pointer-events:none}
+.mobile .controls button{font-size:21px;font-weight:900}
 @media(max-width:760px){.mobile{display:flex}.stats{gap:7px}.stats span{font-size:9px}.stats b{font-size:13px}.brand b{font-size:12px}.brand small{font-size:9px}.panel{max-width:70vw;padding:8px}.bottom{align-items:flex-start}#help{display:none}.top{align-items:flex-start}.action{padding:9px 11px;min-width:0;font-size:12px}}
+@media(max-width:420px){#stick{width:112px;height:112px}#nub{width:46px;height:46px;left:31px;top:31px}.controls button{width:52px;height:52px!important}}
 </style>
 </head>
 <body>
@@ -30,7 +34,7 @@
 <div id="loading"><div><b>⛏️ إمبراطورية المناجم 3D</b><small>جارٍ تجهيز عالم التعدين...</small></div></div>
 <div id="hud">
  <div class="top">
-  <div class="brand"><b>🏔️ إمبراطورية المناجم</b><small>عالم مفتوح • إصدار المغامر</small></div>
+  <div class="brand"><b>🏔️ إمبراطورية المناجم</b><small>عالم مفتوح • طاقم من عمال الذكاء الاصطناعي</small></div>
   <div class="stats"><div><span>🪙 الرصيد</span><b id="money">0</b></div><div><span>⛏️ الخام</span><b id="ore">0</b></div><div><span>⭐ المستوى</span><b id="level">1</b></div></div>
  </div>
  <div class="bottom">
@@ -40,8 +44,8 @@
 </div>
 <button class="action" id="interact">تفاعل</button>
 <div class="mobile">
- <div class="pad"><button class="up" data-key="w">▲</button><button class="left" data-key="a">◀</button><button class="down" data-key="s">▼</button><button class="right" data-key="d">▶</button></div>
- <div class="controls"><button data-key="shift">🏃</button><button id="mobileInteract">✋</button></div>
+ <div id="stick" aria-label="عصا الحركة"><div id="nub"></div></div>
+ <div class="controls"><button data-key="shift">🏃</button><button id="mobileInteract">⛏️</button></div>
 </div>
 <div id="toast"></div>
 <div class="modal" id="modal" hidden><div class="dialog"><h2 id="modalTitle">القائمة</h2><div id="modalBody"></div><button id="closeModal">رجوع للعالم</button></div></div>
@@ -52,8 +56,9 @@ const $=id=>document.getElementById(id),fmt=n=>Math.floor(n).toLocaleString('en-
 let money=0,ore=0,level=1,xp=0,tool=1,bag=0,vehicle=false,gameTime=0,near=null,toastTimer;
 const keys={};const scene=new THREE.Scene();scene.background=new THREE.Color(0x91c7e8);scene.fog=new THREE.Fog(0x91c7e8,48,150);
 const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,300);
-const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;$('game').appendChild(renderer.domElement);
-scene.add(new THREE.HemisphereLight(0xc8e5ff,0x39412c,2));
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;$('game').appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xd9efff,0x35402d,2.25));
+const fillLight=new THREE.DirectionalLight(0x8bbcff,.65);fillLight.position.set(30,18,-35);scene.add(fillLight);
 const sun=new THREE.DirectionalLight(0xffe3b0,2.2);sun.position.set(-35,55,25);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
 const mat=(color,roughness=.9)=>new THREE.MeshStandardMaterial({color,roughness});
 const groundMat=mat(0x64734c),rockMat=mat(0x687584),darkRock=mat(0x303c4a),wood=mat(0x79502e),metal=mat(0x526b80),gold=mat(0xffc247,.45),green=mat(0x5d874d);
@@ -75,7 +80,26 @@ const nodes=[];const types=[{name:'حجر',value:5,color:0x8896a8},{name:'نحا
 function makeNode(x,z,t){let g=new THREE.Group();g.position.set(x,0,z);let base=new THREE.Mesh(new THREE.DodecahedronGeometry(1.15,0),mat(t.color,.55));base.position.y=1.15;base.castShadow=true;g.add(base);for(let j=0;j<3;j++){let c=new THREE.Mesh(new THREE.OctahedronGeometry(.35,0),new THREE.MeshStandardMaterial({color:t.color,emissive:t.color,emissiveIntensity:.35,metalness:.2,roughness:.3}));c.position.set((Math.random()-.5)*1.2,1.5+Math.random()*.8,(Math.random()-.5)*1.2);c.rotation.set(Math.random(),Math.random(),Math.random());g.add(c)}scene.add(g);nodes.push({g,t,hp:3,alive:true});}
 for(let i=0;i<22;i++){let a=Math.random()*Math.PI*2,r=11+Math.random()*31;makeNode(Math.cos(a)*r,Math.sin(a)*r,types[Math.min(4,Math.floor(Math.random()*5))])}
 // player character
-const player=new THREE.Group();scene.add(player);const body=box(player,0,1.05,0,.8,1.1,.45,mat(0x2875b8));const head=new THREE.Mesh(new THREE.SphereGeometry(.34,12,10),mat(0xe8b995));head.position.y=1.85;player.add(head);let helmet=new THREE.Mesh(new THREE.SphereGeometry(.39,12,8,0,Math.PI*2,0,Math.PI/2),gold);helmet.position.y=2.03;player.add(helmet);let legs=[];for(let x of [-.22,.22])legs.push(box(player,x,.35,0,.25,.7,.3,mat(0x25364a)));player.position.set(0,0,5);
+const player=new THREE.Group();scene.add(player);
+const body=box(player,0,1.05,0,.8,1.1,.45,mat(0x2875b8));
+const head=new THREE.Mesh(new THREE.SphereGeometry(.34,16,12),mat(0xe8b995));head.position.y=1.85;player.add(head);
+let helmet=new THREE.Mesh(new THREE.SphereGeometry(.4,16,10,0,Math.PI*2,0,Math.PI/2),gold);helmet.position.y=2.04;player.add(helmet);
+box(player,0,1.12,-.34,.48,.62,.22,mat(0x9b6330)); // backpack
+box(player,0,.65,.02,.86,.16,.5,gold); // utility belt
+let arms=[];for(let x of [-.53,.53])arms.push(box(player,x,1.12,0,.22,.78,.24,mat(0xe8b995)));
+let legs=[];for(let x of [-.22,.22]){let leg=box(player,x,.35,0,.27,.7,.32,mat(0x25364a));legs.push(leg);box(player,x,.12,.08,.32,.2,.48,mat(0x171f2b))}
+player.position.set(0,0,5);
+// رفاق المنجم: شخصيات حاسوبية تتحرك حول المعسكر (ليست لاعبين عبر الإنترنت).
+const crew=[];
+for(let i=0;i<4;i++){
+ const npc=new THREE.Group();scene.add(npc);
+ const suit=mat([0x3c9b76,0xb65d42,0x8a72c9,0x3e86a8][i]);
+ box(npc,0,1,0,.68,1,.4,suit);
+ const nh=new THREE.Mesh(new THREE.SphereGeometry(.3,12,10),mat(0xe6b58e));nh.position.y=1.72;npc.add(nh);
+ const cap=new THREE.Mesh(new THREE.SphereGeometry(.34,12,8,0,Math.PI*2,0,Math.PI/2),gold);cap.position.y=1.9;npc.add(cap);
+ box(npc,0,1,-.28,.4,.5,.18,wood);
+ npc.position.set(-5+i*3,0,-6+(i%2)*2);npc.userData.phase=i*1.7;crew.push(npc);
+} 
 // simple excavator truck
 const truck=new THREE.Group();truck.position.set(9,0,5);scene.add(truck);box(truck,0,.85,0,4,1.2,2.2,mat(0xd18a24));box(truck,-.55,1.75,-.25,1.5,1.1,1.7,mat(0x78a8bc));box(truck,1.3,1.4,-.15,1.3,.35,.35,gold);let arm=box(truck,2,2,-.15,2,.28,.35,gold);arm.rotation.z=-.4;let bucket=box(truck,3,1.35,-.15,.65,.5,.65,darkRock);for(let x of [-1.25,1.25])for(let z of [-1,1]){let w=new THREE.Mesh(new THREE.CylinderGeometry(.48,.48,.3,12),mat(0x171d24));w.rotation.z=Math.PI/2;w.position.set(x,.48,z);truck.add(w)}
 function distance(a,b){return Math.hypot(a.x-b.x,a.z-b.z)}
@@ -96,11 +120,18 @@ let moneyRate=0;
 function load(){try{let d=JSON.parse(localStorage.getItem('miningEmpireSave'));if(d){money=d.money||0;ore=d.ore||0;level=d.level||1;xp=d.xp||0;tool=d.tool||1;moneyRate=d.moneyRate||0}}catch(e){}updateHud()}
 load();
 const clock=new THREE.Clock();let walk=0;
+const stick=$('stick'),nub=$('nub');let stickPointer=null;
+function moveStick(e){const r=stick.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let dx=e.clientX-cx,dy=e.clientY-cy,len=Math.hypot(dx,dy),max=r.width*.31;if(len>max){dx=dx/len*max;dy=dy/len*max}nub.style.transform=`translate(${dx}px,${dy}px)`;keys.d=dx>9;keys.a=dx< -9;keys.s=dy>9;keys.w=dy< -9}
+stick.addEventListener('pointerdown',e=>{stickPointer=e.pointerId;stick.setPointerCapture(e.pointerId);moveStick(e)});
+stick.addEventListener('pointermove',e=>{if(e.pointerId===stickPointer)moveStick(e)});
+function resetStick(){stickPointer=null;['w','a','s','d'].forEach(k=>keys[k]=false);nub.style.transform='translate(0,0)'}
+['pointerup','pointercancel','lostpointercapture'].forEach(ev=>stick.addEventListener(ev,resetStick));
 function animate(){requestAnimationFrame(animate);let dt=Math.min(clock.getDelta(),.04);gameTime+=dt;
 if(vehicle){let dir=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0),turn=(keys.a||keys.arrowleft?1:0)-(keys.d||keys.arrowright?1:0);truck.rotation.y+=turn*dt*1.4;truck.position.x+=Math.sin(truck.rotation.y)*dir*dt*9;truck.position.z+=Math.cos(truck.rotation.y)*dir*dt*9;truck.position.x=THREE.MathUtils.clamp(truck.position.x,-95,95);truck.position.z=THREE.MathUtils.clamp(truck.position.z,-95,95);player.position.copy(truck.position);camera.position.lerp(new THREE.Vector3(truck.position.x- Math.sin(truck.rotation.y)*8,7,truck.position.z-Math.cos(truck.rotation.y)*8),.08);camera.lookAt(truck.position.x,1,truck.position.z)}
 else{let f=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0),side=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0);let v=(keys.shift?10:6);if(f||side){let len=Math.hypot(f,side);f/=len;side/=len;let angle=Math.atan2(side,f);player.rotation.y=angle;player.position.x+=side*v*dt;player.position.z+=f*v*dt;player.position.x=THREE.MathUtils.clamp(player.position.x,-100,100);player.position.z=THREE.MathUtils.clamp(player.position.z,-100,100);walk+=dt*10;legs[0].rotation.x=Math.sin(walk)*.55;legs[1].rotation.x=-Math.sin(walk)*.55}
 let target=new THREE.Vector3(player.position.x,5.5,player.position.z-8);camera.position.lerp(target,.09);camera.lookAt(player.position.x,1.2,player.position.z)}
 for(const n of nodes)if(n.alive)n.g.rotation.y+=dt*.12;
+for(const npc of crew){npc.userData.phase+=dt*.55;npc.position.x+=Math.sin(npc.userData.phase)*dt*.45;npc.position.z+=Math.cos(npc.userData.phase)*dt*.35;npc.rotation.y=Math.sin(npc.userData.phase)*.5;}
 if(moneyRate){money+=moneyRate*dt;updateHud()}
 updateNearby();renderer.render(scene,camera)}
 animate();
