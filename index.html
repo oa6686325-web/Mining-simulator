@@ -26,7 +26,7 @@
 #nub{position:absolute;width:52px;height:52px;border-radius:50%;left:36px;top:36px;background:linear-gradient(145deg,#ffe39a,#c98a28);border:2px solid #fff9;box-shadow:0 4px 12px #0008;pointer-events:none}
 .mobile .controls button{font-size:21px;font-weight:900}
 @media(max-width:760px){.mobile{display:flex}.stats{gap:7px}.stats span{font-size:9px}.stats b{font-size:13px}.brand b{font-size:12px}.brand small{font-size:9px}.panel{max-width:70vw;padding:8px}.bottom{align-items:flex-start}#help{display:none}.top{align-items:flex-start}.action{padding:9px 11px;min-width:0;font-size:12px}}
-@media(max-width:420px){#stick{width:112px;height:112px}#nub{width:46px;height:46px;left:31px;top:31px}.controls button{width:52px;height:52px!important}}
+@media(max-width:420px){#stick{width:112px;height:112px}#nub{width:46px;height:46px;left:31px;top:31px}.controls button{width:56px;height:56px!important}}
 </style>
 </head>
 <body>
@@ -34,18 +34,18 @@
 <div id="loading"><div><b>⛏️ إمبراطورية المناجم 3D</b><small>جارٍ تجهيز عالم التعدين...</small></div></div>
 <div id="hud">
  <div class="top">
-  <div class="brand"><b>🏔️ إمبراطورية المناجم</b><small>عالم مفتوح • طاقم من عمال الذكاء الاصطناعي</small></div>
+  <div class="brand"><b>🏔️ إمبراطورية المناجم</b><small>عالم مفتوح • شخصيات عمّال مفصّلة • تحكم باللمس</small></div>
   <div class="stats"><div><span>🪙 الرصيد</span><b id="money">0</b></div><div><span>⛏️ الخام</span><b id="ore">0</b></div><div><span>⭐ المستوى</span><b id="level">1</b></div></div>
  </div>
  <div class="bottom">
-  <div class="panel"><div id="mission">المهمة: <b>ابدأ مغامرتك!</b></div><div class="bar"><i id="progress"></i></div><div id="help">WASD أو الأسهم للحركة • E للتفاعل • Shift للركض • اقترب من الصخور للتعدين</div></div>
+  <div class="panel"><div id="mission">المهمة: <b>ابدأ مغامرتك!</b></div><div class="bar"><i id="progress"></i></div><div id="help">عصا اليسار للحركة • اسحب يمين الشاشة لتدوير الكاميرا • ⛏️ للتفاعل</div></div>
   <button class="action" id="menuBtn">☰ القائمة</button>
  </div>
 </div>
 <button class="action" id="interact">تفاعل</button>
 <div class="mobile">
  <div id="stick" aria-label="عصا الحركة"><div id="nub"></div></div>
- <div class="controls"><button data-key="shift">🏃</button><button id="mobileInteract">⛏️</button></div>
+ <div class="controls"><button data-key="shift" aria-label="ركض">🏃</button><button id="mobileInteract" aria-label="تفاعل وتعدين">⛏️</button></div>
 </div>
 <div id="toast"></div>
 <div class="modal" id="modal" hidden><div class="dialog"><h2 id="modalTitle">القائمة</h2><div id="modalBody"></div><button id="closeModal">رجوع للعالم</button></div></div>
@@ -79,27 +79,52 @@ for(let i=0;i<6;i++){let rail=box(entrance,0,.15,2+i*1.1,6,.12,.12,metal);rail.r
 const nodes=[];const types=[{name:'حجر',value:5,color:0x8896a8},{name:'نحاس',value:15,color:0xc47b4c},{name:'حديد',value:30,color:0xa7b3c2},{name:'ذهب',value:75,color:0xffc247},{name:'بلور',value:150,color:0x64d8ef}];
 function makeNode(x,z,t){let g=new THREE.Group();g.position.set(x,0,z);let base=new THREE.Mesh(new THREE.DodecahedronGeometry(1.15,0),mat(t.color,.55));base.position.y=1.15;base.castShadow=true;g.add(base);for(let j=0;j<3;j++){let c=new THREE.Mesh(new THREE.OctahedronGeometry(.35,0),new THREE.MeshStandardMaterial({color:t.color,emissive:t.color,emissiveIntensity:.35,metalness:.2,roughness:.3}));c.position.set((Math.random()-.5)*1.2,1.5+Math.random()*.8,(Math.random()-.5)*1.2);c.rotation.set(Math.random(),Math.random(),Math.random());g.add(c)}scene.add(g);nodes.push({g,t,hp:3,alive:true});}
 for(let i=0;i<22;i++){let a=Math.random()*Math.PI*2,r=11+Math.random()*31;makeNode(Math.cos(a)*r,Math.sin(a)*r,types[Math.min(4,Math.floor(Math.random()*5))])}
-// player character
-const player=new THREE.Group();scene.add(player);
-const body=box(player,0,1.05,0,.8,1.1,.45,mat(0x2875b8));
-const head=new THREE.Mesh(new THREE.SphereGeometry(.34,16,12),mat(0xe8b995));head.position.y=1.85;player.add(head);
-let helmet=new THREE.Mesh(new THREE.SphereGeometry(.4,16,10,0,Math.PI*2,0,Math.PI/2),gold);helmet.position.y=2.04;player.add(helmet);
-box(player,0,1.12,-.34,.48,.62,.22,mat(0x9b6330)); // backpack
-box(player,0,.65,.02,.86,.16,.5,gold); // utility belt
-let arms=[];for(let x of [-.53,.53])arms.push(box(player,x,1.12,0,.22,.78,.24,mat(0xe8b995)));
-let legs=[];for(let x of [-.22,.22]){let leg=box(player,x,.35,0,.27,.7,.32,mat(0x25364a));legs.push(leg);box(player,x,.12,.08,.32,.2,.48,mat(0x171f2b))}
-player.position.set(0,0,5);
-// رفاق المنجم: شخصيات حاسوبية تتحرك حول المعسكر (ليست لاعبين عبر الإنترنت).
+// شخصيات عمال منجم مفصلة: خوذة بمصباح، لحية، قميص عمل، حمالات، حزام وحذاء.
+function makeMiner({shirt=0x2875b8,skin=0xe8b995,pants=0x25364a,beard=0x51463d,scale=1}={}){
+ const g=new THREE.Group();g.scale.setScalar(scale);
+ const skinMat=mat(skin,.82),shirtMat=mat(shirt,.88),pantsMat=mat(pants,.9),beardMat=mat(beard,1);
+ const bootMat=mat(0x171c23,.8),strapMat=mat(0x9a6838,.85),metalMat=mat(0x9aa8b6,.45);
+ const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.48,.52,6,10),shirtMat);torso.position.y=1.25;torso.castShadow=true;g.add(torso);
+ const neck=new THREE.Mesh(new THREE.CylinderGeometry(.16,.18,.22,12),skinMat);neck.position.y=1.77;g.add(neck);
+ const head=new THREE.Mesh(new THREE.SphereGeometry(.36,20,16),skinMat);head.position.set(0,2.02,0);head.scale.set(1,.98,.9);head.castShadow=true;g.add(head);
+ // beard and moustache
+ const chin=new THREE.Mesh(new THREE.SphereGeometry(.29,16,12),beardMat);chin.position.set(0,1.83,.19);chin.scale.set(1,.78,.78);g.add(chin);
+ const beardTip=new THREE.Mesh(new THREE.ConeGeometry(.19,.38,9),beardMat);beardTip.position.set(0,1.62,.2);beardTip.rotation.x=-.12;g.add(beardTip);
+ for(const x of [-.12,.12]){const ms=new THREE.Mesh(new THREE.SphereGeometry(.13,12,8),beardMat);ms.position.set(x,1.91,.31);ms.scale.set(1,.55,.65);g.add(ms)}
+ // ears
+ for(const x of [-.35,.35]){const ear=new THREE.Mesh(new THREE.SphereGeometry(.085,10,8),skinMat);ear.position.set(x,2.02,0);g.add(ear)}
+ // hard hat shell, rim, lamp
+ const hat=new THREE.Mesh(new THREE.SphereGeometry(.405,20,12,0,Math.PI*2,0,Math.PI/2),mat(0x26394c,.55));hat.position.y=2.29;g.add(hat);
+ const brim=new THREE.Mesh(new THREE.CylinderGeometry(.43,.43,.055,20),mat(0x26394c,.55));brim.position.y=2.27;g.add(brim);
+ const lampBase=new THREE.Mesh(new THREE.CylinderGeometry(.105,.12,.12,12),metalMat);lampBase.rotation.x=Math.PI/2;lampBase.position.set(0,2.34,.34);g.add(lampBase);
+ const lamp=new THREE.Mesh(new THREE.SphereGeometry(.105,14,10),mat(0xffd45c,.25));lamp.position.set(0,2.35,.41);g.add(lamp);
+ const lampGlow=new THREE.PointLight(0xffd36a,.45,7);lampGlow.position.set(0,2.35,.55);g.add(lampGlow);
+ // suspenders and work belt
+ for(const x of [-.24,.24]){const strap=box(g,x,1.42,.31,.105,.72,.075,strapMat);strap.rotation.z=x<0?-.12:.12}
+ box(g,0,.98,.02,.92,.13,.52,mat(0x47372b));box(g,0,.98,.3,.18,.13,.04,gold);
+ // pouch
+ box(g,-.43,.88,.12,.22,.32,.2,strapMat);
+ // arms, gloves and legs
+ const arms=[],legs=[];
+ for(const x of [-.59,.59]){
+  const arm=new THREE.Mesh(new THREE.CapsuleGeometry(.14,.52,5,9),shirtMat);arm.position.set(x,1.22,.015);arm.rotation.z=x<0?-.16:.16;arm.castShadow=true;g.add(arm);arms.push(arm);
+  const glove=new THREE.Mesh(new THREE.SphereGeometry(.145,12,9),mat(0x303b45));glove.position.set(x*1.08,.82,.06);g.add(glove);
+ }
+ for(const x of [-.23,.23]){
+  const leg=new THREE.Mesh(new THREE.CapsuleGeometry(.17,.55,5,9),pantsMat);leg.position.set(x,.48,0);leg.castShadow=true;g.add(leg);legs.push(leg);
+  const boot=box(g,x,.13,.11,.38,.22,.55,bootMat);boot.rotation.x=-.04;
+ }
+ return {group:g,arms,legs};
+}
+const hero=makeMiner();const player=hero.group;scene.add(player);player.position.set(0,0,5);
+const legs=hero.legs,arms=hero.arms;
+// طاقم عمال حاسوبيين بالشكل نفسه وألوان ملابس مختلفة.
 const crew=[];
 for(let i=0;i<4;i++){
- const npc=new THREE.Group();scene.add(npc);
- const suit=mat([0x3c9b76,0xb65d42,0x8a72c9,0x3e86a8][i]);
- box(npc,0,1,0,.68,1,.4,suit);
- const nh=new THREE.Mesh(new THREE.SphereGeometry(.3,12,10),mat(0xe6b58e));nh.position.y=1.72;npc.add(nh);
- const cap=new THREE.Mesh(new THREE.SphereGeometry(.34,12,8,0,Math.PI*2,0,Math.PI/2),gold);cap.position.y=1.9;npc.add(cap);
- box(npc,0,1,-.28,.4,.5,.18,wood);
- npc.position.set(-5+i*3,0,-6+(i%2)*2);npc.userData.phase=i*1.7;crew.push(npc);
-} 
+ const worker=makeMiner({shirt:[0x397e9c,0x8b573b,0x527b55,0x72558e][i],pants:[0x293b4b,0x34343a,0x3b4140,0x34354a][i],beard:[0x4b4037,0x5a4738,0x393a34,0x554a50][i],scale:.9});
+ const npc=worker.group;scene.add(npc);
+ npc.position.set(-5+i*3,0,-6+(i%2)*2);npc.userData.phase=i*1.7;npc.userData.legs=worker.legs;crew.push(npc);
+}
 // simple excavator truck
 const truck=new THREE.Group();truck.position.set(9,0,5);scene.add(truck);box(truck,0,.85,0,4,1.2,2.2,mat(0xd18a24));box(truck,-.55,1.75,-.25,1.5,1.1,1.7,mat(0x78a8bc));box(truck,1.3,1.4,-.15,1.3,.35,.35,gold);let arm=box(truck,2,2,-.15,2,.28,.35,gold);arm.rotation.z=-.4;let bucket=box(truck,3,1.35,-.15,.65,.5,.65,darkRock);for(let x of [-1.25,1.25])for(let z of [-1,1]){let w=new THREE.Mesh(new THREE.CylinderGeometry(.48,.48,.3,12),mat(0x171d24));w.rotation.z=Math.PI/2;w.position.set(x,.48,z);truck.add(w)}
 function distance(a,b){return Math.hypot(a.x-b.x,a.z-b.z)}
@@ -119,27 +144,17 @@ $('sellBtn').onclick=()=>{sell();openMenu()};$('saveBtn').onclick=()=>{localStor
 let moneyRate=0;
 function load(){try{let d=JSON.parse(localStorage.getItem('miningEmpireSave'));if(d){money=d.money||0;ore=d.ore||0;level=d.level||1;xp=d.xp||0;tool=d.tool||1;moneyRate=d.moneyRate||0}}catch(e){}updateHud()}
 load();
-const clock=new THREE.Clock();let walk=0;
+const clock=new THREE.Clock();let walk=0;let cameraYaw=0;let lookPointer=null,lastLookX=0;
 const stick=$('stick'),nub=$('nub');let stickPointer=null;
+const lookSurface=renderer.domElement;
+lookSurface.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'&&e.clientX>innerWidth*.38){lookPointer=e.pointerId;lastLookX=e.clientX;lookSurface.setPointerCapture(e.pointerId)}});
+lookSurface.addEventListener('pointermove',e=>{if(e.pointerId===lookPointer){cameraYaw-=(e.clientX-lastLookX)*.008;lastLookX=e.clientX}});
+function stopLook(e){if(e.pointerId===lookPointer)lookPointer=null}
+lookSurface.addEventListener('pointerup',stopLook);lookSurface.addEventListener('pointercancel',stopLook);
 function moveStick(e){const r=stick.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let dx=e.clientX-cx,dy=e.clientY-cy,len=Math.hypot(dx,dy),max=r.width*.31;if(len>max){dx=dx/len*max;dy=dy/len*max}nub.style.transform=`translate(${dx}px,${dy}px)`;keys.d=dx>9;keys.a=dx< -9;keys.s=dy>9;keys.w=dy< -9}
 stick.addEventListener('pointerdown',e=>{stickPointer=e.pointerId;stick.setPointerCapture(e.pointerId);moveStick(e)});
 stick.addEventListener('pointermove',e=>{if(e.pointerId===stickPointer)moveStick(e)});
 function resetStick(){stickPointer=null;['w','a','s','d'].forEach(k=>keys[k]=false);nub.style.transform='translate(0,0)'}
 ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>stick.addEventListener(ev,resetStick));
 function animate(){requestAnimationFrame(animate);let dt=Math.min(clock.getDelta(),.04);gameTime+=dt;
-if(vehicle){let dir=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0),turn=(keys.a||keys.arrowleft?1:0)-(keys.d||keys.arrowright?1:0);truck.rotation.y+=turn*dt*1.4;truck.position.x+=Math.sin(truck.rotation.y)*dir*dt*9;truck.position.z+=Math.cos(truck.rotation.y)*dir*dt*9;truck.position.x=THREE.MathUtils.clamp(truck.position.x,-95,95);truck.position.z=THREE.MathUtils.clamp(truck.position.z,-95,95);player.position.copy(truck.position);camera.position.lerp(new THREE.Vector3(truck.position.x- Math.sin(truck.rotation.y)*8,7,truck.position.z-Math.cos(truck.rotation.y)*8),.08);camera.lookAt(truck.position.x,1,truck.position.z)}
-else{let f=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0),side=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0);let v=(keys.shift?10:6);if(f||side){let len=Math.hypot(f,side);f/=len;side/=len;let angle=Math.atan2(side,f);player.rotation.y=angle;player.position.x+=side*v*dt;player.position.z+=f*v*dt;player.position.x=THREE.MathUtils.clamp(player.position.x,-100,100);player.position.z=THREE.MathUtils.clamp(player.position.z,-100,100);walk+=dt*10;legs[0].rotation.x=Math.sin(walk)*.55;legs[1].rotation.x=-Math.sin(walk)*.55}
-let target=new THREE.Vector3(player.position.x,5.5,player.position.z-8);camera.position.lerp(target,.09);camera.lookAt(player.position.x,1.2,player.position.z)}
-for(const n of nodes)if(n.alive)n.g.rotation.y+=dt*.12;
-for(const npc of crew){npc.userData.phase+=dt*.55;npc.position.x+=Math.sin(npc.userData.phase)*dt*.45;npc.position.z+=Math.cos(npc.userData.phase)*dt*.35;npc.rotation.y=Math.sin(npc.userData.phase)*.5;}
-if(moneyRate){money+=moneyRate*dt;updateHud()}
-updateNearby();renderer.render(scene,camera)}
-animate();
-addEventListener('keydown',e=>{let k=e.key.toLowerCase();keys[k]=true;if(k==='e'||k===' ')interact();if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k))e.preventDefault()});
-addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
-document.querySelectorAll('[data-key]').forEach(b=>{let k=b.dataset.key;b.addEventListener('pointerdown',e=>{e.preventDefault();keys[k]=true});['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>keys[k]=false))});
-addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
-$('loading').style.display='none';
-})();
-</script>
-</body></html>
+if(vehicle){let dir=(keys.w||keys.arrowup?1:0)
