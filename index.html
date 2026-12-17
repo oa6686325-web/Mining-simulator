@@ -49,6 +49,59 @@
 </div>
 <div id="toast"></div>
 <div class="modal" id="modal" hidden><div class="dialog"><h2 id="modalTitle">القائمة</h2><div id="modalBody"></div><button id="closeModal">رجوع للعالم</button></div></div>
+<script>
+// Offline safety mode: إذا تعذّر تحميل مكتبة 3D الخارجية، تبدأ نسخة لعب خفيفة بدلاً من البقاء على شاشة التحميل.
+(()=>{
+ let started=false;
+ const startFallback=()=>{
+  if(started||window.__gameStarted)return; started=true;
+  const loading=document.getElementById('loading'); if(loading)loading.style.display='none';
+  const root=document.getElementById('game'); root.innerHTML='';
+  const c=document.createElement('canvas');c.style.cssText='width:100%;height:100%;display:block;touch-action:none';root.appendChild(c);
+  const ctx=c.getContext('2d');let w=0,h=0,dpr=1;
+  const resize=()=>{dpr=Math.min(devicePixelRatio||1,1.5);w=innerWidth;h=innerHeight;c.width=w*dpr;c.height=h*dpr;ctx.setTransform(dpr,0,0,dpr,0,0)};addEventListener('resize',resize);resize();
+  let px=0,pz=0,yaw=0,money=0,ore=0,level=1,xp=0,coins=0,moveX=0,moveY=0,lookX=null,rocks=[];
+  for(let i=0;i<18;i++)rocks.push({x:(Math.random()-.5)*900,z:100+Math.random()*1100,hp:3,alive:true,type:i%5});
+  const colors=['#8996a8','#bd784d','#aab6c4','#f5c64d','#6edcf0'];
+  function project(x,z,y=0){let dx=x-px,dz=z-pz,co=Math.cos(yaw),si=Math.sin(yaw),rx=dx*co-dz*si,rz=dx*si+dz*co;let scale=430/(rz+430);return {x:w/2+rx*scale,y:h*.48+(1.6-y)*scale+rz*.12,scale,depth:rz}}
+  function poly(points,fill,stroke){ctx.beginPath();points.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.closePath();ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=2;ctx.stroke()}}
+  function drawMiner(){let p=project(0,0);let s=Math.max(.65,Math.min(1.5,p.scale));ctx.save();ctx.translate(p.x,p.y);ctx.scale(s,s);
+   // boots and legs
+   ctx.fillStyle='#202b38';ctx.fillRect(-15,-5,12,24);ctx.fillRect(4,-5,12,24);
+   // torso, straps, arms
+   ctx.fillStyle='#2875a0';ctx.beginPath();ctx.roundRect(-24,-58,48,58,10);ctx.fill();
+   ctx.strokeStyle='#b47c43';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(-15,-54);ctx.lineTo(-10,-9);ctx.moveTo(15,-54);ctx.lineTo(10,-9);ctx.stroke();
+   ctx.fillStyle='#e4b58f';ctx.fillRect(-34,-53,11,38);ctx.fillRect(23,-53,11,38);
+   // head and beard
+   ctx.fillStyle='#e8b995';ctx.beginPath();ctx.arc(0,-75,17,0,Math.PI*2);ctx.fill();ctx.fillStyle='#51463d';ctx.beginPath();ctx.moveTo(-15,-70);ctx.quadraticCurveTo(-17,-48,0,-47);ctx.quadraticCurveTo(18,-50,15,-70);ctx.fill();
+   // helmet and lamp
+   ctx.fillStyle='#26394c';ctx.beginPath();ctx.arc(0,-83,20,Math.PI,Math.PI*2);ctx.fill();ctx.fillRect(-21,-84,42,5);ctx.fillStyle='#ffd45c';ctx.beginPath();ctx.arc(0,-91,6,0,Math.PI*2);ctx.fill();ctx.restore();
+  }
+  function draw(){ctx.clearRect(0,0,w,h);let sky=ctx.createLinearGradient(0,0,0,h);sky.addColorStop(0,'#65b5d2');sky.addColorStop(.55,'#b4c7c0');sky.addColorStop(1,'#263b32');ctx.fillStyle=sky;ctx.fillRect(0,0,w,h);
+   poly([{x:0,y:h*.5},{x:w*.12,y:h*.22},{x:w*.27,y:h*.42},{x:w*.43,y:h*.12},{x:w*.61,y:h*.43},{x:w*.78,y:h*.18},{x:w,y:h*.48},{x:w,y:h},{x:0,y:h}], '#536a72');
+   poly([{x:0,y:h*.68},{x:w*.2,y:h*.52},{x:w*.42,y:h*.67},{x:w*.66,y:h*.48},{x:w,y:h*.66},{x:w,y:h},{x:0,y:h}], '#596d48');
+   for(const r of rocks){if(!r.alive)continue;let p=project(r.x,r.z);if(p.depth< -150||p.depth>1500)continue;let size=24*p.scale+5;ctx.save();ctx.translate(p.x,p.y);ctx.scale(1,.72);ctx.fillStyle=colors[r.type];ctx.strokeStyle='#263544';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-size*.8,0);ctx.lineTo(-size*.55,-size*.8);ctx.lineTo(size*.15,-size);ctx.lineTo(size*.85,-size*.35);ctx.lineTo(size*.7,size*.3);ctx.lineTo(0,size*.65);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore()}
+   // camp shed in distance
+   let cp=project(-90,210);ctx.fillStyle='#394b59';ctx.fillRect(cp.x-40,cp.y-45,80,45);ctx.fillStyle='#8c6540';ctx.fillRect(cp.x-48,cp.y-52,96,12);
+   drawMiner();
+   requestAnimationFrame(draw)
+  }
+  const update=()=>{let speed=moveY?moveY*4:0;px+=moveX*speed*.08; pz-=speed*.08;};
+  setInterval(update,30);draw();
+  const stick=document.getElementById('stick'),nub=document.getElementById('nub');let pid=null;
+  if(stick){stick.addEventListener('pointerdown',e=>{pid=e.pointerId;stick.setPointerCapture(pid);joy(e)});stick.addEventListener('pointermove',e=>{if(e.pointerId===pid)joy(e)});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>stick.addEventListener(ev,()=>{pid=null;moveX=moveY=0;nub.style.transform='translate(0,0)'}))}
+  function joy(e){let r=stick.getBoundingClientRect(),dx=e.clientX-r.left-r.width/2,dy=e.clientY-r.top-r.height/2,max=r.width*.3,l=Math.hypot(dx,dy);if(l>max){dx*=max/l;dy*=max/l}moveX=dx/max;moveY=-dy/max;nub.style.transform=`translate(${dx}px,${dy}px)`}
+  c.addEventListener('pointerdown',e=>{if(e.clientX>w*.42){lookX=e.clientX}});c.addEventListener('pointermove',e=>{if(lookX!==null){yaw+=(lookX-e.clientX)*.006;lookX=e.clientX}});c.addEventListener('pointerup',()=>lookX=null);c.addEventListener('pointercancel',()=>lookX=null);
+  const action=()=>{let best=null,bd=1e9;for(const r of rocks){if(!r.alive)continue;let d=Math.hypot(r.x-px,r.z-pz);if(d<bd){bd=d;best=r}}if(best&&bd<155){best.hp--;if(best.hp<=0){best.alive=false;ore+=([5,15,30,75,150][best.type]);xp+=10;document.getElementById('ore').textContent=ore;document.getElementById('progress').style.width=Math.min(100,xp/50*100)+'%';say('⛏️ جمعت خاماً!')}else say('اضرب الصخرة مرة أخرى')}else say('اقترب من صخرة للتعدين')};
+  function say(t){let el=document.getElementById('toast');el.textContent=t;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),1300)}
+  document.getElementById('mobileInteract')?.addEventListener('click',action);document.getElementById('interact')?.addEventListener('click',action);
+  document.getElementById('money').textContent='0';document.getElementById('ore').textContent='0';
+  let info=document.querySelector('#loading small');if(info)info.textContent='تم تشغيل وضع التوافق للجوال';
+ };
+ setTimeout(startFallback,6500);
+ window.addEventListener('error',()=>setTimeout(startFallback,100));
+})();
+</script>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 (()=>{
@@ -120,41 +173,4 @@ const hero=makeMiner();const player=hero.group;scene.add(player);player.position
 const legs=hero.legs,arms=hero.arms;
 // طاقم عمال حاسوبيين بالشكل نفسه وألوان ملابس مختلفة.
 const crew=[];
-for(let i=0;i<4;i++){
- const worker=makeMiner({shirt:[0x397e9c,0x8b573b,0x527b55,0x72558e][i],pants:[0x293b4b,0x34343a,0x3b4140,0x34354a][i],beard:[0x4b4037,0x5a4738,0x393a34,0x554a50][i],scale:.9});
- const npc=worker.group;scene.add(npc);
- npc.position.set(-5+i*3,0,-6+(i%2)*2);npc.userData.phase=i*1.7;npc.userData.legs=worker.legs;crew.push(npc);
-}
-// simple excavator truck
-const truck=new THREE.Group();truck.position.set(9,0,5);scene.add(truck);box(truck,0,.85,0,4,1.2,2.2,mat(0xd18a24));box(truck,-.55,1.75,-.25,1.5,1.1,1.7,mat(0x78a8bc));box(truck,1.3,1.4,-.15,1.3,.35,.35,gold);let arm=box(truck,2,2,-.15,2,.28,.35,gold);arm.rotation.z=-.4;let bucket=box(truck,3,1.35,-.15,.65,.5,.65,darkRock);for(let x of [-1.25,1.25])for(let z of [-1,1]){let w=new THREE.Mesh(new THREE.CylinderGeometry(.48,.48,.3,12),mat(0x171d24));w.rotation.z=Math.PI/2;w.position.set(x,.48,z);truck.add(w)}
-function distance(a,b){return Math.hypot(a.x-b.x,a.z-b.z)}
-function say(t){$('toast').textContent=t;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),1700)}
-function updateHud(){ $('money').textContent=fmt(money);$('ore').textContent=fmt(ore);$('level').textContent=level;$('progress').style.width=Math.min(100,xp/Math.max(50,level*50)*100)+'%';}
-function gainXP(n){xp+=n;while(xp>=level*50){xp-=level*50;level++;say('⭐ ارتقيت إلى المستوى '+level+'!')}updateHud()}
-function mineNode(){if(!near||near.kind!=='node')return;let n=near.node;if(!n.alive)return;n.hp--;n.g.rotation.y+=.22;if(n.hp<=0){n.alive=false;scene.remove(n.g);ore+=n.t.value;gainXP(n.t.value);say('⛏️ استخرجت '+n.t.name+' · +'+n.t.value+' خام');updateHud();near=null;updateNearby()}else say('ضربة تعدين! بقي '+n.hp+' ضربات')}
-function sell(){if(ore<=0){say('حقيبتك فارغة! استخرج بعض الخام أولاً');return}let v=ore*4;money+=v;ore=0;gainXP(10);say('💰 بعت الخام مقابل '+fmt(v)+' عملة');updateHud()}
-function updateNearby(){let best=5;near=null;for(const n of nodes){if(!n.alive)continue;let d=distance(player.position,n.g.position);if(d<best){best=d;near={kind:'node',node:n}}}let d=distance(player.position,new THREE.Vector3(0,0,-10));if(d<7&&d<best){best=d;near={kind:'sell'}}d=distance(player.position,truck.position);if(d<5&&d<best){best=d;near={kind:'truck'}}let b=$('interact');b.style.display=near?'block':'none';b.textContent=near?.kind==='node'?'⛏️ تعدين':near?.kind==='sell'?'💰 بيع الخام':'🚜 قيادة الحفارة'}
-function interact(){if(!near){say('اقترب من صخرة أو محطة البيع أو الحفارة');return}if(near.kind==='node')mineNode();else if(near.kind==='sell')sell();else{vehicle=!vehicle;if(vehicle){player.visible=false;truck.userData.driving=true;say('🚜 أنت الآن تقود الحفارة!')}else{player.visible=true;truck.userData.driving=false;player.position.set(truck.position.x+2,0,truck.position.z);say('تركت الحفارة')}updateNearby()}}
-$('interact').onclick=interact;$('mobileInteract').onclick=interact;
-$('menuBtn').onclick=()=>openMenu();$('closeModal').onclick=()=>$('modal').hidden=true;
-function openMenu(){ $('modalTitle').textContent='🏗️ إدارة إمبراطورية المناجم';$('modalBody').innerHTML=`<p>طوّر أدواتك، وسّع عملياتك، واجمع ثروة من باطن الأرض.</p><div class="row"><button id="upgradeTool">⛏️ ترقية المعول · ${fmt(100*tool)}🪙</button><button id="buyWorker">👷 توظيف عامل · 250🪙</button></div><button id="sellBtn">💰 بيع كل الخام (${fmt(ore)} خام)</button><button id="saveBtn">💾 حفظ التقدم</button><p>المستوى ${level} • الخبرة ${fmt(xp)} • المعول مستوى ${tool}</p><p>نصيحة: اجمع الخام من البلورات والصخور، ثم ارجع إلى محطة البيع قرب مبنى المعسكر.</p>`;$('modal').hidden=false;
-$('upgradeTool').onclick=()=>{let c=100*tool;if(money<c){say('لا تملك عملات كافية');return}money-=c;tool++;say('⛏️ تمت ترقية المعول!');updateHud();openMenu()};
-$('buyWorker').onclick=()=>{if(money<250){say('تحتاج 250 عملة');return}money-=250;moneyRate+=2;say('👷 انضم عامل جديد إلى منجمك!');updateHud();openMenu()};
-$('sellBtn').onclick=()=>{sell();openMenu()};$('saveBtn').onclick=()=>{localStorage.setItem('miningEmpireSave',JSON.stringify({money,ore,level,xp,tool,moneyRate}));say('تم حفظ تقدمك!')}}
-let moneyRate=0;
-function load(){try{let d=JSON.parse(localStorage.getItem('miningEmpireSave'));if(d){money=d.money||0;ore=d.ore||0;level=d.level||1;xp=d.xp||0;tool=d.tool||1;moneyRate=d.moneyRate||0}}catch(e){}updateHud()}
-load();
-const clock=new THREE.Clock();let walk=0;let cameraYaw=0;let lookPointer=null,lastLookX=0;
-const stick=$('stick'),nub=$('nub');let stickPointer=null;
-const lookSurface=renderer.domElement;
-lookSurface.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'&&e.clientX>innerWidth*.38){lookPointer=e.pointerId;lastLookX=e.clientX;lookSurface.setPointerCapture(e.pointerId)}});
-lookSurface.addEventListener('pointermove',e=>{if(e.pointerId===lookPointer){cameraYaw-=(e.clientX-lastLookX)*.008;lastLookX=e.clientX}});
-function stopLook(e){if(e.pointerId===lookPointer)lookPointer=null}
-lookSurface.addEventListener('pointerup',stopLook);lookSurface.addEventListener('pointercancel',stopLook);
-function moveStick(e){const r=stick.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let dx=e.clientX-cx,dy=e.clientY-cy,len=Math.hypot(dx,dy),max=r.width*.31;if(len>max){dx=dx/len*max;dy=dy/len*max}nub.style.transform=`translate(${dx}px,${dy}px)`;keys.d=dx>9;keys.a=dx< -9;keys.s=dy>9;keys.w=dy< -9}
-stick.addEventListener('pointerdown',e=>{stickPointer=e.pointerId;stick.setPointerCapture(e.pointerId);moveStick(e)});
-stick.addEventListener('pointermove',e=>{if(e.pointerId===stickPointer)moveStick(e)});
-function resetStick(){stickPointer=null;['w','a','s','d'].forEach(k=>keys[k]=false);nub.style.transform='translate(0,0)'}
-['pointerup','pointercancel','lostpointercapture'].forEach(ev=>stick.addEventListener(ev,resetStick));
-function animate(){requestAnimationFrame(animate);let dt=Math.min(clock.getDelta(),.04);gameTime+=dt;
-if(vehicle){let dir=(keys.w||keys.arrowup?1:0)
+for(let i=0;i
