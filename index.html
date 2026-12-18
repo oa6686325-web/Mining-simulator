@@ -1,176 +1,34 @@
-<!doctype html>
-<html lang="ar" dir="rtl">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<meta name="theme-color" content="#07111e"><title>إمبراطورية المناجم 3D</title>
+<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#182634"><title>محاكي المنجم</title>
 <style>
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#07111e;color:#f4f7fb;font-family:system-ui,"Segoe UI",sans-serif;touch-action:none}
-#game{position:fixed;inset:0}canvas{display:block}
-#hud{position:fixed;inset:0;pointer-events:none;display:flex;flex-direction:column;justify-content:space-between;padding:10px;z-index:2}
-.top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}.brand,.stats,.panel,.action,.mobile button{background:#0b1726d9;border:1px solid #ffffff25;backdrop-filter:blur(8px);box-shadow:0 5px 20px #0005;border-radius:13px}
-.brand{padding:8px 12px}.brand b{display:block;color:#ffd166;font-size:15px}.brand small{color:#b5c5d8;font-size:10px}
-.stats{display:flex;gap:12px;padding:8px 11px;flex-wrap:wrap}.stats span{font-size:11px;color:#afc2d8}.stats b{display:block;color:#ffd166;font-size:16px;direction:ltr}
-.bottom{display:flex;justify-content:space-between;align-items:flex-end;gap:10px}.panel{padding:10px 12px;max-width:min(370px,65vw)}#mission{font-size:12px;color:#e9f0f8}#mission b{color:#ffd166}#help{font-size:10px;color:#9fb3ca;margin-top:4px}
-.action{pointer-events:auto;border:1px solid #ffd16688;background:#332b1c;color:#ffe2a0;padding:12px 16px;font-weight:800;min-width:105px}
-#interact{display:none;position:fixed;left:50%;bottom:22%;transform:translateX(-50%);z-index:4}
-.mobile{display:none;position:fixed;inset:auto 12px 14px;z-index:5;pointer-events:none;justify-content:space-between;align-items:flex-end}
-.pad{display:grid;grid-template-columns:48px 48px 48px;grid-template-rows:48px 48px;gap:4px;pointer-events:auto}
-.mobile button{width:48px;height:48px;color:#fff;font-size:18px;pointer-events:auto}.pad .up{grid-column:2;grid-row:1}.pad .left{grid-column:1;grid-row:2}.pad .down{grid-column:2;grid-row:2}.pad .right{grid-column:3;grid-row:2}
-.controls{display:flex;gap:7px;pointer-events:auto;align-items:flex-end}.controls button{width:58px;height:58px;border-radius:50%;background:#243b55e8;border-color:#ffffff55}
-#toast{position:fixed;top:18%;left:50%;transform:translate(-50%,-10px);background:#ffd166;color:#241a0a;font-weight:900;border-radius:12px;padding:10px 15px;opacity:0;transition:.2s;z-index:10;pointer-events:none;text-align:center}
-#toast.show{opacity:1;transform:translate(-50%,0)}
-.modal{position:fixed;inset:0;background:#000a;display:grid;place-items:center;z-index:20;padding:14px}.modal[hidden]{display:none}.dialog{width:min(440px,100%);max-height:85vh;overflow:auto;background:#101f32;border:1px solid #45617f;border-radius:18px;padding:17px;box-shadow:0 20px 60px #0009}.dialog h2{margin:0 0 8px;color:#ffd166}.dialog p{color:#b6c8db;font-size:13px;line-height:1.6}.dialog button{width:100%;margin:5px 0;padding:11px;border:1px solid #ffffff20;border-radius:10px;background:#203751;color:#fff;font-weight:750}.dialog button.primary{background:#ffd166;color:#241a0a}.dialog .row{display:flex;gap:8px}.dialog .row button{flex:1}.bar{height:7px;background:#07111e;border-radius:8px;overflow:hidden;margin:7px 0}.bar i{display:block;height:100%;background:#70e0a4;width:0}
-#cross{position:fixed;left:50%;top:50%;width:5px;height:5px;border-radius:50%;background:#fff9;box-shadow:0 0 0 2px #0005;z-index:1;pointer-events:none}
-#loading{position:fixed;inset:0;display:grid;place-items:center;background:#07111e;z-index:50;text-align:center;padding:20px}#loading b{font-size:24px;color:#ffd166}#loading small{display:block;color:#a9bbd0;margin-top:8px}
-#stick{width:128px;height:128px;border-radius:50%;background:#0b1726b8;border:2px solid #ffffff55;box-shadow:0 6px 24px #0008;pointer-events:auto;position:relative;touch-action:none;backdrop-filter:blur(8px)}
-#nub{position:absolute;width:52px;height:52px;border-radius:50%;left:36px;top:36px;background:linear-gradient(145deg,#ffe39a,#c98a28);border:2px solid #fff9;box-shadow:0 4px 12px #0008;pointer-events:none}
-.mobile .controls button{font-size:21px;font-weight:900}
-@media(max-width:760px){.mobile{display:flex}.stats{gap:7px}.stats span{font-size:9px}.stats b{font-size:13px}.brand b{font-size:12px}.brand small{font-size:9px}.panel{max-width:70vw;padding:8px}.bottom{align-items:flex-start}#help{display:none}.top{align-items:flex-start}.action{padding:9px 11px;min-width:0;font-size:12px}}
-@media(max-width:420px){#stick{width:112px;height:112px}#nub{width:46px;height:46px;left:31px;top:31px}.controls button{width:56px;height:56px!important}}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#182634;color:white;font-family:system-ui;touch-action:none}canvas{width:100%;height:100%;display:block}
+#hud{position:fixed;inset:0;pointer-events:none;padding:10px;display:flex;flex-direction:column;justify-content:space-between}.top,.stats,.bottom,.actions{display:flex;gap:8px;justify-content:space-between;align-items:center}.card{background:#101d2bdf;border:1px solid #ffffff35;border-radius:13px;padding:9px 11px;box-shadow:0 5px 18px #0005}.brand b{color:#ffc65c}.brand small{display:block;color:#bac8d6;font-size:10px}.stats span{font-size:10px;color:#bac8d6}.stats strong{display:block;color:#ffc65c}.task{font-size:12px;max-width:65vw}.task b{color:#ffc65c}button{font:inherit;color:white;background:#20384e;border:1px solid #ffffff40;border-radius:12px;font-weight:bold;padding:10px;pointer-events:auto}#menu{pointer-events:auto}.mobile{position:fixed;bottom:12px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:end;pointer-events:none}#stick{width:116px;height:116px;border-radius:50%;background:#071522bb;border:2px solid #ffffff55;position:relative;pointer-events:auto;touch-action:none}#nub{position:absolute;left:32px;top:32px;width:48px;height:48px;border-radius:50%;background:linear-gradient(#ffe7a6,#b77b24);border:2px solid white}.actions{pointer-events:auto}.actions button{width:62px;height:62px;border-radius:50%;font-size:22px}.primary{background:#d99c37;color:#241a0b}#toast{position:fixed;top:18%;left:50%;transform:translateX(-50%);background:#ffd16d;color:#251a08;border-radius:12px;padding:10px 14px;font-weight:bold;opacity:0;pointer-events:none}#toast.show{opacity:1}#modal{position:fixed;inset:0;background:#000a;display:grid;place-items:center;padding:14px}#modal[hidden]{display:none}.dialog{width:min(420px,100%);background:#122235;border:1px solid #71869a;border-radius:18px;padding:16px}.dialog h2{color:#ffc65c}.dialog p{color:#c5d1dc}.dialog button{display:block;width:100%;margin:7px 0}.meter{height:8px;background:#071522;border-radius:8px;margin-top:6px;overflow:hidden}.meter i{display:block;height:100%;background:#76dba4;width:0}@media(min-width:800px){.mobile{left:24px;right:24px;bottom:22px}}
 </style>
-</head>
-<body>
-<div id="game"></div><div id="cross"></div>
-<div id="loading"><div><b>⛏️ إمبراطورية المناجم 3D</b><small>جارٍ تجهيز عالم التعدين...</small></div></div>
-<div id="hud">
- <div class="top">
-  <div class="brand"><b>🏔️ إمبراطورية المناجم</b><small>عالم مفتوح • شخصيات عمّال مفصّلة • تحكم باللمس</small></div>
-  <div class="stats"><div><span>🪙 الرصيد</span><b id="money">0</b></div><div><span>⛏️ الخام</span><b id="ore">0</b></div><div><span>⭐ المستوى</span><b id="level">1</b></div></div>
- </div>
- <div class="bottom">
-  <div class="panel"><div id="mission">المهمة: <b>ابدأ مغامرتك!</b></div><div class="bar"><i id="progress"></i></div><div id="help">عصا اليسار للحركة • اسحب يمين الشاشة لتدوير الكاميرا • ⛏️ للتفاعل</div></div>
-  <button class="action" id="menuBtn">☰ القائمة</button>
- </div>
-</div>
-<button class="action" id="interact">تفاعل</button>
-<div class="mobile">
- <div id="stick" aria-label="عصا الحركة"><div id="nub"></div></div>
- <div class="controls"><button data-key="shift" aria-label="ركض">🏃</button><button id="mobileInteract" aria-label="تفاعل وتعدين">⛏️</button></div>
-</div>
-<div id="toast"></div>
-<div class="modal" id="modal" hidden><div class="dialog"><h2 id="modalTitle">القائمة</h2><div id="modalBody"></div><button id="closeModal">رجوع للعالم</button></div></div>
+<canvas id="c"></canvas><div id="hud"><div class="top"><div class="card brand"><b>⛏️ محاكي المنجم</b><small>احفر • اجمع • بع • طوّر</small></div><div class="card stats"><div><span>🪙 العملات</span><strong id="coins">0</strong></div><div><span>🎒 الحقيبة</span><strong id="bag">0/30</strong></div><div><span>⭐ المستوى</span><strong id="lvl">1</strong></div></div></div><div class="bottom"><div class="card task"><div id="mission">المهمة: اجمع 10 خامات</div><div class="meter"><i id="xp"></i></div></div><button id="menu">☰ التطوير</button></div></div>
+<div class="mobile"><div id="stick"><div id="nub"></div></div><div class="actions"><button id="sell">💰</button><button id="dig" class="primary">⛏️</button></div></div><div id="toast"></div>
+<div id="modal" hidden><div class="dialog"><h2>🏗️ تطوير المنجم</h2><p id="info"></p><button id="tool">⛏️ تطوير أداة الحفر</button><button id="bagup">🎒 توسيع الحقيبة</button><button id="sell2">💰 بيع كل الخامات</button><button id="close">رجوع للمنجم</button></div></div>
 <script>
-// Offline safety mode: إذا تعذّر تحميل مكتبة 3D الخارجية، تبدأ نسخة لعب خفيفة بدلاً من البقاء على شاشة التحميل.
-(()=>{
- let started=false;
- const startFallback=()=>{
-  if(started||window.__gameStarted)return; started=true;
-  const loading=document.getElementById('loading'); if(loading)loading.style.display='none';
-  const root=document.getElementById('game'); root.innerHTML='';
-  const c=document.createElement('canvas');c.style.cssText='width:100%;height:100%;display:block;touch-action:none';root.appendChild(c);
-  const ctx=c.getContext('2d');let w=0,h=0,dpr=1;
-  const resize=()=>{dpr=Math.min(devicePixelRatio||1,1.5);w=innerWidth;h=innerHeight;c.width=w*dpr;c.height=h*dpr;ctx.setTransform(dpr,0,0,dpr,0,0)};addEventListener('resize',resize);resize();
-  let px=0,pz=0,yaw=0,money=0,ore=0,level=1,xp=0,coins=0,moveX=0,moveY=0,lookX=null,rocks=[];
-  for(let i=0;i<18;i++)rocks.push({x:(Math.random()-.5)*900,z:100+Math.random()*1100,hp:3,alive:true,type:i%5});
-  const colors=['#8996a8','#bd784d','#aab6c4','#f5c64d','#6edcf0'];
-  function project(x,z,y=0){let dx=x-px,dz=z-pz,co=Math.cos(yaw),si=Math.sin(yaw),rx=dx*co-dz*si,rz=dx*si+dz*co;let scale=430/(rz+430);return {x:w/2+rx*scale,y:h*.48+(1.6-y)*scale+rz*.12,scale,depth:rz}}
-  function poly(points,fill,stroke){ctx.beginPath();points.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.closePath();ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=2;ctx.stroke()}}
-  function drawMiner(){let p=project(0,0);let s=Math.max(.65,Math.min(1.5,p.scale));ctx.save();ctx.translate(p.x,p.y);ctx.scale(s,s);
-   // boots and legs
-   ctx.fillStyle='#202b38';ctx.fillRect(-15,-5,12,24);ctx.fillRect(4,-5,12,24);
-   // torso, straps, arms
-   ctx.fillStyle='#2875a0';ctx.beginPath();ctx.roundRect(-24,-58,48,58,10);ctx.fill();
-   ctx.strokeStyle='#b47c43';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(-15,-54);ctx.lineTo(-10,-9);ctx.moveTo(15,-54);ctx.lineTo(10,-9);ctx.stroke();
-   ctx.fillStyle='#e4b58f';ctx.fillRect(-34,-53,11,38);ctx.fillRect(23,-53,11,38);
-   // head and beard
-   ctx.fillStyle='#e8b995';ctx.beginPath();ctx.arc(0,-75,17,0,Math.PI*2);ctx.fill();ctx.fillStyle='#51463d';ctx.beginPath();ctx.moveTo(-15,-70);ctx.quadraticCurveTo(-17,-48,0,-47);ctx.quadraticCurveTo(18,-50,15,-70);ctx.fill();
-   // helmet and lamp
-   ctx.fillStyle='#26394c';ctx.beginPath();ctx.arc(0,-83,20,Math.PI,Math.PI*2);ctx.fill();ctx.fillRect(-21,-84,42,5);ctx.fillStyle='#ffd45c';ctx.beginPath();ctx.arc(0,-91,6,0,Math.PI*2);ctx.fill();ctx.restore();
-  }
-  function draw(){ctx.clearRect(0,0,w,h);let sky=ctx.createLinearGradient(0,0,0,h);sky.addColorStop(0,'#65b5d2');sky.addColorStop(.55,'#b4c7c0');sky.addColorStop(1,'#263b32');ctx.fillStyle=sky;ctx.fillRect(0,0,w,h);
-   poly([{x:0,y:h*.5},{x:w*.12,y:h*.22},{x:w*.27,y:h*.42},{x:w*.43,y:h*.12},{x:w*.61,y:h*.43},{x:w*.78,y:h*.18},{x:w,y:h*.48},{x:w,y:h},{x:0,y:h}], '#536a72');
-   poly([{x:0,y:h*.68},{x:w*.2,y:h*.52},{x:w*.42,y:h*.67},{x:w*.66,y:h*.48},{x:w,y:h*.66},{x:w,y:h},{x:0,y:h}], '#596d48');
-   for(const r of rocks){if(!r.alive)continue;let p=project(r.x,r.z);if(p.depth< -150||p.depth>1500)continue;let size=24*p.scale+5;ctx.save();ctx.translate(p.x,p.y);ctx.scale(1,.72);ctx.fillStyle=colors[r.type];ctx.strokeStyle='#263544';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-size*.8,0);ctx.lineTo(-size*.55,-size*.8);ctx.lineTo(size*.15,-size);ctx.lineTo(size*.85,-size*.35);ctx.lineTo(size*.7,size*.3);ctx.lineTo(0,size*.65);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore()}
-   // camp shed in distance
-   let cp=project(-90,210);ctx.fillStyle='#394b59';ctx.fillRect(cp.x-40,cp.y-45,80,45);ctx.fillStyle='#8c6540';ctx.fillRect(cp.x-48,cp.y-52,96,12);
-   drawMiner();
-   requestAnimationFrame(draw)
-  }
-  const update=()=>{let speed=moveY?moveY*4:0;px+=moveX*speed*.08; pz-=speed*.08;};
-  setInterval(update,30);draw();
-  const stick=document.getElementById('stick'),nub=document.getElementById('nub');let pid=null;
-  if(stick){stick.addEventListener('pointerdown',e=>{pid=e.pointerId;stick.setPointerCapture(pid);joy(e)});stick.addEventListener('pointermove',e=>{if(e.pointerId===pid)joy(e)});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>stick.addEventListener(ev,()=>{pid=null;moveX=moveY=0;nub.style.transform='translate(0,0)'}))}
-  function joy(e){let r=stick.getBoundingClientRect(),dx=e.clientX-r.left-r.width/2,dy=e.clientY-r.top-r.height/2,max=r.width*.3,l=Math.hypot(dx,dy);if(l>max){dx*=max/l;dy*=max/l}moveX=dx/max;moveY=-dy/max;nub.style.transform=`translate(${dx}px,${dy}px)`}
-  c.addEventListener('pointerdown',e=>{if(e.clientX>w*.42){lookX=e.clientX}});c.addEventListener('pointermove',e=>{if(lookX!==null){yaw+=(lookX-e.clientX)*.006;lookX=e.clientX}});c.addEventListener('pointerup',()=>lookX=null);c.addEventListener('pointercancel',()=>lookX=null);
-  const action=()=>{let best=null,bd=1e9;for(const r of rocks){if(!r.alive)continue;let d=Math.hypot(r.x-px,r.z-pz);if(d<bd){bd=d;best=r}}if(best&&bd<155){best.hp--;if(best.hp<=0){best.alive=false;ore+=([5,15,30,75,150][best.type]);xp+=10;document.getElementById('ore').textContent=ore;document.getElementById('progress').style.width=Math.min(100,xp/50*100)+'%';say('⛏️ جمعت خاماً!')}else say('اضرب الصخرة مرة أخرى')}else say('اقترب من صخرة للتعدين')};
-  function say(t){let el=document.getElementById('toast');el.textContent=t;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),1300)}
-  document.getElementById('mobileInteract')?.addEventListener('click',action);document.getElementById('interact')?.addEventListener('click',action);
-  document.getElementById('money').textContent='0';document.getElementById('ore').textContent='0';
-  let info=document.querySelector('#loading small');if(info)info.textContent='تم تشغيل وضع التوافق للجوال';
- };
- setTimeout(startFallback,6500);
- window.addEventListener('error',()=>setTimeout(startFallback,100));
+(()=>{const $=x=>document.getElementById(x),cv=$('c'),g=cv.getContext('2d');let W,H,D;function size(){W=innerWidth;H=innerHeight;D=Math.min(devicePixelRatio||1,1.5);cv.width=W*D;cv.height=H*D;g.setTransform(D,0,0,D,0,0)}onresize=size;size();
+const ores=[['حجر',1,'#8997a5',1],['فحم',3,'#414b56',2],['نحاس',6,'#b8794e',2],['حديد',12,'#aebbc8',3],['ذهب',30,'#e9bd48',4],['ألماس',90,'#69d7ec',5]];
+let coins=0,bag=0,cap=30,lvl=1,xp=0,power=1,px=0,pz=0,yaw=0,mx=0,my=0,held=false,last=0,inv={};const blocks=[];
+function spawn(){blocks.length=0;for(let z=2;z<48;z+=2.5)for(let x=-24;x<=24;x+=2.7){let t=Math.random()<.43?0:Math.random()<.7?1:Math.random()<.82?2:Math.random()<.93?3:Math.random()<.98?4:5;blocks.push({x:x+(Math.random()-.5),z:z+(Math.random()-.5),t,h:ores[t][3],on:true,s:.8+Math.random()*.4})}}spawn();
+function p(x,z,y=0){let dx=x-px,dz=z-pz,co=Math.cos(yaw),si=Math.sin(yaw),rx=dx*co-dz*si,rz=dx*si+dz*co,k=470/(rz+480);return{x:W/2+rx*k,y:H*.53+(1.5-y)*k+rz*.1,k,d:rz}}
+function poly(a,col,stroke){g.beginPath();a.forEach((v,i)=>i?g.lineTo(v.x,v.y):g.moveTo(v.x,v.y));g.closePath();g.fillStyle=col;g.fill();if(stroke){g.strokeStyle=stroke;g.stroke()}}
+function draw(){let sky=g.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#6eb6d5');sky.addColorStop(.55,'#b9c7b8');sky.addColorStop(1,'#263b32');g.fillStyle=sky;g.fillRect(0,0,W,H);poly([{x:0,y:H*.58},{x:W*.15,y:H*.23},{x:W*.3,y:H*.48},{x:W*.5,y:H*.17},{x:W*.7,y:H*.45},{x:W,y:H*.28},{x:W,y:H},{x:0,y:H}],'#526a70');poly([p(-40,0),p(40,0),p(40,60),p(-40,60)],'#765a3e');
+let cp=p(-8,15),s=cp.k;g.fillStyle='#344b5b';g.fillRect(cp.x-35*s,cp.y-48*s,70*s,48*s);poly([{x:cp.x-43*s,y:cp.y-48*s},{x:cp.x,y:cp.y-78*s},{x:cp.x+43*s,y:cp.y-48*s}],'#9a7045');g.fillStyle='#fff0bd';g.font=`bold ${Math.max(9,13*s)}px system-ui`;g.fillText('محطة البيع',cp.x-30*s,cp.y-55*s);
+blocks.slice().sort((a,b)=>b.z-a.z).forEach(b=>{if(!b.on)return;let q=p(b.x,b.z),r=26*q.k*b.s;if(q.d< -100||q.d>1500)return;g.save();g.translate(q.x,q.y);g.scale(1,.72);g.shadowColor='#0009';g.shadowBlur=8;poly([{x:-r*.9,y:0},{x:-r*.6,y:-r*.7},{x:-r*.05,y:-r},{x:r*.8,y:-r*.55},{x:r*.95,y:r*.1},{x:r*.3,y:r*.6},{x:-r*.55,y:r*.48}],ores[b.t][2],'#28313a');if(b.t>=4){g.fillStyle='#fff4b0';g.font=`${Math.max(9,r*.4)}px system-ui`;g.fillText(b.t===4?'✦':'◆',-r*.1,-r*.15)}g.restore()});
+let h=p(0,0);g.save();g.translate(h.x,h.y);g.fillStyle='#202b36';g.fillRect(-14,-3,12,23);g.fillRect(3,-3,12,23);g.fillStyle='#2875a0';g.beginPath();g.roundRect(-23,-59,46,59,9);g.fill();g.strokeStyle='#b17a40';g.lineWidth=5;g.beginPath();g.moveTo(-14,-55);g.lineTo(-9,-10);g.moveTo(14,-55);g.lineTo(9,-10);g.stroke();g.fillStyle='#e8b995';g.fillRect(-32,-52,10,37);g.fillRect(22,-52,10,37);g.beginPath();g.arc(0,-76,17,0,7);g.fill();g.fillStyle='#51463d';g.beginPath();g.arc(0,-70,15,0,Math.PI);g.fill();g.fillStyle='#26394c';g.beginPath();g.arc(0,-84,20,Math.PI,Math.PI*2);g.fill();g.fillRect(-21,-85,42,5);g.fillStyle='#ffd45c';g.beginPath();g.arc(0,-92,6,0,7);g.fill();g.restore();requestAnimationFrame(draw)}requestAnimationFrame(draw);
+function msg(t){$('toast').textContent=t;$('toast').classList.add('show');clearTimeout(msg.t);msg.t=setTimeout(()=>$('toast').classList.remove('show'),1400)}
+function update(){$('coins').textContent=coins.toLocaleString('en');$('bag').textContent=bag+'/'+cap;$('lvl').textContent=lvl;$('xp').style.width=Math.min(100,xp/(lvl*35)*100)+'%';$('mission').textContent=bag<10?'المهمة: اجمع '+(10-bag)+' قطع خام':'المهمة: بع خاماتك في محطة البيع'}
+function addxp(n){xp+=n;while(xp>=lvl*35){xp-=lvl*35;lvl++;msg('⭐ وصلت للمستوى '+lvl)}update()}
+function near(){let best=null,d=1e9;for(let b of blocks)if(b.on){let v=Math.hypot(b.x-px,b.z-pz);if(v<d){d=v;best=b}}return d<4.8?best:null}
+function mine(){if(bag>=cap)return msg('الحقيبة ممتلئة! بع الخامات');let b=near();if(!b)return msg('اقترب من كتلة خام');b.h-=power;if(b.h<=0){b.on=false;bag++;inv[b.t]=(inv[b.t]||0)+1;addxp(ores[b.t][1]);msg('جمعت '+ores[b.t][0]);update()}else msg('تحفر... بقي '+b.h+' ضربات')}
+function sell(){if(!bag)return msg('الحقيبة فارغة');let total=0;for(let k in inv)total+=ores[+k][1]*inv[k];coins+=total;bag=0;inv={};addxp(Math.max(5,Math.floor(total/3)));msg('بعت الخامات مقابل '+total+' عملة');update()}
+$('dig').onpointerdown=e=>{e.preventDefault();held=true;mine()};['pointerup','pointercancel','pointerleave'].forEach(v=>$('dig').addEventListener(v,()=>held=false));$('sell').onclick=sell;
+$('menu').onclick=()=>{$('info').textContent=`عملاتك ${coins} • قوة الأداة ${power} • سعة الحقيبة ${cap}`;$('modal').hidden=false};$('close').onclick=()=>$('modal').hidden=true;
+$('tool').onclick=()=>{let cost=power*35;if(coins<cost)return msg('تحتاج '+cost+' عملة');coins-=cost;power++;update();$('menu').click();msg('تم تطوير أداة الحفر')};
+$('bagup').onclick=()=>{let cost=cap*3;if(coins<cost)return msg('تحتاج '+cost+' عملة');coins-=cost;cap+=20;update();$('menu').click();msg('تم توسيع الحقيبة')};$('sell2').onclick=()=>{sell();$('menu').click()};
+$('stick').onpointerdown=e=>{$('stick').setPointerCapture(e.pointerId);joy(e)};$('stick').onpointermove=e=>{if(e.buttons||e.pressure)joy(e)};function joy(e){let r=$('stick').getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2,m=r.width*.3,l=Math.hypot(x,y);if(l>m){x*=m/l;y*=m/l}mx=x/m;my=y/m;$('nub').style.transform=`translate(${x}px,${y}px)`}['pointerup','pointercancel','lostpointercapture'].forEach(v=>$('stick').addEventListener(v,()=>{mx=my=0;$('nub').style.transform='translate(0,0)'}));
+cv.onpointerdown=e=>{if(e.clientX>W*.42){cv.setPointerCapture(e.pointerId);window.look=e.pointerId;window.lx=e.clientX}};cv.onpointermove=e=>{if(e.pointerId===window.look){yaw+=(window.lx-e.clientX)*.009;window.lx=e.clientX}};cv.onpointerup=()=>window.look=null;cv.onpointercancel=()=>window.look=null;
+let prev=performance.now();function tick(now){let dt=Math.min(.04,(now-prev)/1000);prev=now;if(Math.abs(mx)+Math.abs(my)>.08){let a=Math.atan2(mx,-my)+yaw;px=Math.max(-23,Math.min(23,px+Math.sin(a)*7*dt));pz=Math.max(-2,Math.min(48,pz+Math.cos(a)*7*dt))}if(held&&now-last>500){last=now;mine()}requestAnimationFrame(tick)}requestAnimationFrame(tick);update();addEventListener('contextmenu',e=>e.preventDefault())
 })();
-</script>
-<script type="module">
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-(()=>{
-const $=id=>document.getElementById(id),fmt=n=>Math.floor(n).toLocaleString('en-US');
-let money=0,ore=0,level=1,xp=0,tool=1,bag=0,vehicle=false,gameTime=0,near=null,toastTimer;
-const keys={};const scene=new THREE.Scene();scene.background=new THREE.Color(0x91c7e8);scene.fog=new THREE.Fog(0x91c7e8,48,150);
-const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,300);
-const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;$('game').appendChild(renderer.domElement);
-scene.add(new THREE.HemisphereLight(0xd9efff,0x35402d,2.25));
-const fillLight=new THREE.DirectionalLight(0x8bbcff,.65);fillLight.position.set(30,18,-35);scene.add(fillLight);
-const sun=new THREE.DirectionalLight(0xffe3b0,2.2);sun.position.set(-35,55,25);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
-const mat=(color,roughness=.9)=>new THREE.MeshStandardMaterial({color,roughness});
-const groundMat=mat(0x64734c),rockMat=mat(0x687584),darkRock=mat(0x303c4a),wood=mat(0x79502e),metal=mat(0x526b80),gold=mat(0xffc247,.45),green=mat(0x5d874d);
-const ground=new THREE.Mesh(new THREE.PlaneGeometry(260,260),groundMat);ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
-function box(parent,x,y,z,sx,sy,sz,m){let o=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
-function rockCluster(x,z,size=1){let g=new THREE.Group();g.position.set(x,0,z);for(let i=0;i<5;i++){let r=new THREE.Mesh(new THREE.DodecahedronGeometry(size*(.45+Math.random()*.55),0),i%2?darkRock:rockMat);r.position.set((Math.random()-.5)*size, size*(.35+Math.random()*.3),(Math.random()-.5)*size);r.rotation.set(Math.random(),Math.random(),Math.random());r.castShadow=true;r.receiveShadow=true;g.add(r)}scene.add(g);return g}
-for(let i=0;i<65;i++){let x=(Math.random()-.5)*180,z=(Math.random()-.5)*180;if(Math.abs(x)<15&&Math.abs(z)<15)continue;rockCluster(x,z,1+Math.random()*2)}
-// low hills around the playable valley
-for(let i=0;i<18;i++){let a=i/18*Math.PI*2,r=78+Math.random()*12,h=12+Math.random()*18;let m=new THREE.Mesh(new THREE.ConeGeometry(12,h,5),mat(i%2?0x53647a:0x45566b));m.position.set(Math.cos(a)*r,h/2-1,Math.sin(a)*r);m.rotation.y=Math.random();m.castShadow=true;scene.add(m)}
-// mining camp and depot
-const camp=new THREE.Group();scene.add(camp);box(camp,0,1,-10,13,2,8,mat(0x35465b));box(camp,-2,3,-10,5,3,5,mat(0x9b7548));box(camp,-2,4.7,-10,6,0.6,6,mat(0x35445a));box(camp,4,2,-10,3,4,3,mat(0x4b7086));box(camp,4,4.2,-10,3.5,.5,3.5,gold);
-const sign=box(camp,0,4,-5.8,5,2,.25,wood);
-function makeTree(x,z){let g=new THREE.Group();g.position.set(x,0,z);let trunk=new THREE.Mesh(new THREE.CylinderGeometry(.22,.35,2,6),wood);trunk.position.y=1;g.add(trunk);let crown=new THREE.Mesh(new THREE.ConeGeometry(1.35,3,7),green);crown.position.y=3;g.add(crown);scene.add(g)}
-for(let i=0;i<34;i++){let x=(Math.random()-.5)*150,z=(Math.random()-.5)*150;if(Math.abs(x)<18&&Math.abs(z)<18)continue;makeTree(x,z)}
-// mine entrance
-const entrance=new THREE.Group();entrance.position.set(0,0,19);scene.add(entrance);box(entrance,0,2,0,12,4,2,darkRock);box(entrance,0,1.5,1.1,7,3,.4,mat(0x080d15));box(entrance,-4,3,0,.8,6,1,wood);box(entrance,4,3,0,.8,6,1,wood);box(entrance,0,5,0,9,.7,1,wood);
-for(let i=0;i<6;i++){let rail=box(entrance,0,.15,2+i*1.1,6,.12,.12,metal);rail.rotation.z=0}
-const nodes=[];const types=[{name:'حجر',value:5,color:0x8896a8},{name:'نحاس',value:15,color:0xc47b4c},{name:'حديد',value:30,color:0xa7b3c2},{name:'ذهب',value:75,color:0xffc247},{name:'بلور',value:150,color:0x64d8ef}];
-function makeNode(x,z,t){let g=new THREE.Group();g.position.set(x,0,z);let base=new THREE.Mesh(new THREE.DodecahedronGeometry(1.15,0),mat(t.color,.55));base.position.y=1.15;base.castShadow=true;g.add(base);for(let j=0;j<3;j++){let c=new THREE.Mesh(new THREE.OctahedronGeometry(.35,0),new THREE.MeshStandardMaterial({color:t.color,emissive:t.color,emissiveIntensity:.35,metalness:.2,roughness:.3}));c.position.set((Math.random()-.5)*1.2,1.5+Math.random()*.8,(Math.random()-.5)*1.2);c.rotation.set(Math.random(),Math.random(),Math.random());g.add(c)}scene.add(g);nodes.push({g,t,hp:3,alive:true});}
-for(let i=0;i<22;i++){let a=Math.random()*Math.PI*2,r=11+Math.random()*31;makeNode(Math.cos(a)*r,Math.sin(a)*r,types[Math.min(4,Math.floor(Math.random()*5))])}
-// شخصيات عمال منجم مفصلة: خوذة بمصباح، لحية، قميص عمل، حمالات، حزام وحذاء.
-function makeMiner({shirt=0x2875b8,skin=0xe8b995,pants=0x25364a,beard=0x51463d,scale=1}={}){
- const g=new THREE.Group();g.scale.setScalar(scale);
- const skinMat=mat(skin,.82),shirtMat=mat(shirt,.88),pantsMat=mat(pants,.9),beardMat=mat(beard,1);
- const bootMat=mat(0x171c23,.8),strapMat=mat(0x9a6838,.85),metalMat=mat(0x9aa8b6,.45);
- const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.48,.52,6,10),shirtMat);torso.position.y=1.25;torso.castShadow=true;g.add(torso);
- const neck=new THREE.Mesh(new THREE.CylinderGeometry(.16,.18,.22,12),skinMat);neck.position.y=1.77;g.add(neck);
- const head=new THREE.Mesh(new THREE.SphereGeometry(.36,20,16),skinMat);head.position.set(0,2.02,0);head.scale.set(1,.98,.9);head.castShadow=true;g.add(head);
- // beard and moustache
- const chin=new THREE.Mesh(new THREE.SphereGeometry(.29,16,12),beardMat);chin.position.set(0,1.83,.19);chin.scale.set(1,.78,.78);g.add(chin);
- const beardTip=new THREE.Mesh(new THREE.ConeGeometry(.19,.38,9),beardMat);beardTip.position.set(0,1.62,.2);beardTip.rotation.x=-.12;g.add(beardTip);
- for(const x of [-.12,.12]){const ms=new THREE.Mesh(new THREE.SphereGeometry(.13,12,8),beardMat);ms.position.set(x,1.91,.31);ms.scale.set(1,.55,.65);g.add(ms)}
- // ears
- for(const x of [-.35,.35]){const ear=new THREE.Mesh(new THREE.SphereGeometry(.085,10,8),skinMat);ear.position.set(x,2.02,0);g.add(ear)}
- // hard hat shell, rim, lamp
- const hat=new THREE.Mesh(new THREE.SphereGeometry(.405,20,12,0,Math.PI*2,0,Math.PI/2),mat(0x26394c,.55));hat.position.y=2.29;g.add(hat);
- const brim=new THREE.Mesh(new THREE.CylinderGeometry(.43,.43,.055,20),mat(0x26394c,.55));brim.position.y=2.27;g.add(brim);
- const lampBase=new THREE.Mesh(new THREE.CylinderGeometry(.105,.12,.12,12),metalMat);lampBase.rotation.x=Math.PI/2;lampBase.position.set(0,2.34,.34);g.add(lampBase);
- const lamp=new THREE.Mesh(new THREE.SphereGeometry(.105,14,10),mat(0xffd45c,.25));lamp.position.set(0,2.35,.41);g.add(lamp);
- const lampGlow=new THREE.PointLight(0xffd36a,.45,7);lampGlow.position.set(0,2.35,.55);g.add(lampGlow);
- // suspenders and work belt
- for(const x of [-.24,.24]){const strap=box(g,x,1.42,.31,.105,.72,.075,strapMat);strap.rotation.z=x<0?-.12:.12}
- box(g,0,.98,.02,.92,.13,.52,mat(0x47372b));box(g,0,.98,.3,.18,.13,.04,gold);
- // pouch
- box(g,-.43,.88,.12,.22,.32,.2,strapMat);
- // arms, gloves and legs
- const arms=[],legs=[];
- for(const x of [-.59,.59]){
-  const arm=new THREE.Mesh(new THREE.CapsuleGeometry(.14,.52,5,9),shirtMat);arm.position.set(x,1.22,.015);arm.rotation.z=x<0?-.16:.16;arm.castShadow=true;g.add(arm);arms.push(arm);
-  const glove=new THREE.Mesh(new THREE.SphereGeometry(.145,12,9),mat(0x303b45));glove.position.set(x*1.08,.82,.06);g.add(glove);
- }
- for(const x of [-.23,.23]){
-  const leg=new THREE.Mesh(new THREE.CapsuleGeometry(.17,.55,5,9),pantsMat);leg.position.set(x,.48,0);leg.castShadow=true;g.add(leg);legs.push(leg);
-  const boot=box(g,x,.13,.11,.38,.22,.55,bootMat);boot.rotation.x=-.04;
- }
- return {group:g,arms,legs};
-}
-const hero=makeMiner();const player=hero.group;scene.add(player);player.position.set(0,0,5);
-const legs=hero.legs,arms=hero.arms;
-// طاقم عمال حاسوبيين بالشكل نفسه وألوان ملابس مختلفة.
-const crew=[];
-for(let i=0;i
+ </script>
